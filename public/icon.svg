@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#172554"/>
+  <rect x="74" y="135" width="364" height="220" rx="38" fill="#fbbf24"/>
+  <rect x="105" y="169" width="130" height="92" rx="14" fill="#dbeafe"/>
+  <rect x="252" y="169" width="150" height="92" rx="14" fill="#dbeafe"/>
+  <rect x="105" y="278" width="297" height="36" rx="12" fill="#fff7ed"/>
+  <circle cx="158" cy="365" r="42" fill="#0f172a" stroke="#e2e8f0" stroke-width="14"/>
+  <circle cx="355" cy="365" r="42" fill="#0f172a" stroke="#e2e8f0" stroke-width="14"/>
+  <path d="M74 224H48v72h26" fill="#f59e0b"/>
+  <text x="256" y="455" text-anchor="middle" font-size="48" font-weight="800" fill="#fff" font-family="sans-serif">७ STAR</text>
+</svg>
