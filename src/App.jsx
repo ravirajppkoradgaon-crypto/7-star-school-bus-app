@@ -1,6 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { supabase } from './supabase';
 
+function base64UrlToUint8Array(value) {
+  const padding = '='.repeat((4 - value.length % 4) % 4);
+  const base64 = (value + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const raw = window.atob(base64);
+  return Uint8Array.from(raw, char => char.charCodeAt(0));
+}
+
 export default function App() {
   const [language, setLanguage] = useState(() => localStorage.getItem('7star-language') || 'en');
   const [session, setSession] = useState(null);
@@ -31,6 +38,9 @@ export default function App() {
   const notifiedArrivalKeys = useRef(new Set());
   const arrivalProgressRef = useRef(new Map());
   const [arrivalAlerts, setArrivalAlerts] = useState([]);
+  const [pushEnabled, setPushEnabled] = useState(false);
+  const [pushSetupBusy, setPushSetupBusy] = useState(false);
+  const [pushSetupDone, setPushSetupDone] = useState(false);
   const lastGpsSentAt = useRef(0);
   const [feeForm, setFeeForm] = useState({ student_id: '', academic_year: new Date().toISOString().slice(0,7), total_fee: '', due_date: '', notes: '' });
   const [paymentForm, setPaymentForm] = useState({ fee_record_id: '', amount: '', payment_date: new Date().toISOString().slice(0,10), payment_mode: 'रोख', receipt_note: '' });
@@ -40,6 +50,12 @@ export default function App() {
   const [routeForm, setRouteForm] = useState({ route_name: '', details: '', bus_id: '', direction: 'to_school', stops: '' });
   const [studentForm, setStudentForm] = useState({ full_name: '', class_name: '', bus_id: '', parent_name: '', parent_phone: '', parent_pin: '', pickup_stop: '', monthly_fee: '', pickup_latitude: '', pickup_longitude: '', drop_latitude: '', drop_longitude: '' });
 
+
+  useEffect(() => {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(err => console.warn('Service worker registration failed:', err));
+    }
+  }, []);
 
   useEffect(() => {
     localStorage.setItem('7star-language', language);
@@ -152,7 +168,13 @@ export default function App() {
         recorded_at: new Date().toISOString()
       }, { onConflict: 'bus_id' });
       if (locationError) setGpsMessage('GPS सेव्ह करताना त्रुटी: ' + locationError.message);
-      else setGpsMessage('GPS सुरू आहे — लोकेशन अपडेट होत आहे.');
+      else {
+        setGpsMessage('GPS सुरू आहे — लोकेशन अपडेट होत आहे.');
+        const { error: pushError } = await supabase.functions.invoke('notify-bus-arrival', {
+          body: { bus_id: bus.id, trip_id: trip.id, latitude, longitude, app_url: window.location.href }
+        });
+        if (pushError) console.warn('Push notification check failed:', pushError.message);
+      }
     }, (geoError) => {
       setGpsMessage('GPS त्रुटी: ' + geoError.message + ' — Location परवानगी तपासा.');
     }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
@@ -250,11 +272,6 @@ export default function App() {
       }
       if (!cancelled && freshAlerts.length) {
         setArrivalAlerts(current => [...freshAlerts, ...current].slice(0, 5));
-        if ('Notification' in window && Notification.permission === 'granted') {
-          freshAlerts.forEach(alert => new Notification('७ स्टार प्रीस्कूल बस', {
-            body: alert.studentName + (alert.etaMinutes ? ' — बस अंदाजे ' + alert.etaMinutes + ' मिनिटांत थांब्यावर येईल.' : ' — बस थांब्याजवळ आली आहे.')
-          }));
-        }
       }
     };
     checkStopProximity();
@@ -262,12 +279,52 @@ export default function App() {
   }, [profile?.role, parentStudents, latestLocations]);
 
   async function enableParentNotifications() {
-    if (!('Notification' in window)) {
-      setNotice('या ब्राउझरमध्ये सूचना सुविधा उपलब्ध नाही.');
-      return;
+    setError(''); setNotice('');
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+      return setError('या ब्राउझरमध्ये Push Notification उपलब्ध नाही. Android Chrome वापरा.');
     }
-    const permission = await Notification.requestPermission();
-    setNotice(permission === 'granted' ? 'ब्राउझर सूचना सुरू झाल्या.' : 'सूचना परवानगी दिली नाही.');
+    if (Notification.permission === 'denied') {
+      return setError('ब्राउझरमध्ये या साइटच्या Notifications परवानगीला Block केले आहे. Site Settings मध्ये Allow करा.');
+    }
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') return setError('सूचना परवानगी मिळाली नाही. Browser Settings मध्ये Allow करा.');
+      const { data: settings, error: settingsError } = await supabase
+        .from('sb_push_settings').select('public_key').eq('id', 1).single();
+      if (settingsError || !settings?.public_key) return setError('शाळेच्या Admin ने आधी Push Notification सेटअप करणे आवश्यक आहे.');
+      const registration = await navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`);
+      await navigator.serviceWorker.ready;
+      let subscription = await registration.pushManager.getSubscription();
+      if (!subscription) {
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: base64UrlToUint8Array(settings.public_key)
+        });
+      }
+      const { error: saveError } = await supabase.from('sb_push_subscriptions').upsert({
+        user_id: session.user.id,
+        endpoint: subscription.endpoint,
+        subscription: subscription.toJSON(),
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'user_id,endpoint' });
+      if (saveError) throw saveError;
+      setPushEnabled(true);
+      setNotice('या फोनवर बसच्या Push Notifications सुरू झाल्या. ॲप बंद असतानाही सूचना येऊ शकते.');
+    } catch (pushError) {
+      console.error(pushError);
+      setError('Push Notification सुरू झाली नाही. इंटरनेट, Browser Permission आणि पुन्हा प्रयत्न तपासा.');
+    }
+  }
+
+  async function setupPushNotifications() {
+    setError(''); setNotice(''); setPushSetupBusy(true);
+    const { data, error: setupError } = await supabase.functions.invoke('setup-push-keys', { body: {} });
+    setPushSetupBusy(false);
+    if (setupError || !data?.configured) return setError('Push सेटअप पूर्ण झाले नाही. पुन्हा प्रयत्न करा.');
+    setPushSetupDone(true);
+    setNotice(data.created
+      ? 'Push Notification सर्व्हर सुरक्षितपणे तयार झाला. आता पालकांनी त्यांच्या फोनवर Push सुरू करावे.'
+      : 'Push Notification सर्व्हर आधीपासून तयार आहे.');
   }
 
   async function loadData() {
@@ -702,6 +759,11 @@ export default function App() {
     </>}
 
     {profile?.role === 'admin' && <>
+      <section><h2>🔔 पालक Push Notification सेटिंग</h2>
+        <p>सुरक्षित VAPID Keys सर्व्हरवर तयार होतील आणि Private Key Supabase Vault मध्येच राहील.</p>
+        <button type="button" onClick={setupPushNotifications} disabled={pushSetupBusy}>{pushSetupBusy ? 'सेटअप सुरू आहे...' : 'Push Notification सर्व्हर सेटअप करा'}</button>
+        {pushSetupDone && <p>✅ Push सर्व्हर तयार आहे. पालक आता फोनवर सूचना सुरू करू शकतात.</p>}
+      </section>
       <section><h2>👧 विद्यार्थी उपस्थिती अहवाल</h2>
         {attendanceRecords.length ? attendanceRecords.map(a => <article key={a.id}><b>{students.find(s => s.id === a.student_id)?.full_name || 'विद्यार्थी'}</b><p>{a.attendance_date} — {a.status}</p></article>) : <p>अजून उपस्थिती नोंद नाही.</p>}
       </section>
@@ -812,9 +874,9 @@ export default function App() {
       </article>)}
     </section>}
     {profile?.role === 'parent' && <><section><h2>👨‍👩‍👧 पालक विभाग</h2><p>आपले स्वागत आहे, {profile.full_name}</p></section>
-      <section><h2>🔔 सूचना सेटिंग</h2>
-        {'Notification' in window && Notification.permission !== 'granted' && <button type="button" onClick={enableParentNotifications}>ब्राउझर सूचना सुरू करा</button>}
-        <p>बस जवळ आल्यावर अॅप उघडे असल्यास स्क्रीनवर अलर्ट दिसेल.</p>
+      <section><h2>🔔 फोनवर Push Notification</h2>
+        <button type="button" onClick={enableParentNotifications}>{pushEnabled ? 'Push Notification पुन्हा सुरू करा' : 'या फोनवर Push Notification सुरू करा'}</button>
+        <p>हे एकदाच करा. त्यानंतर बस थांब्यापासून अंदाजे ५ मिनिटांवर आली की सूचना मिळू शकते. फोनमध्ये Internet आणि Browser Notifications सुरू ठेवा.</p>
       </section>
       <section><h2>🚌 तुमच्या बसचे Live लोकेशन</h2>
         {parentStudents.map(s => {
