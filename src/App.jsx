@@ -330,9 +330,9 @@ export default function App() {
     }
     const { data: linkedCount, error: pinError } = await supabase.rpc('sb_parent_pin_login', { p_phone: phone, p_pin: pin });
     setPinBusy(false);
-    if (pinError) {
+    if (pinError || Number(linkedCount) < 0) {
       await supabase.auth.signOut();
-      return setError(pinError.message || 'मोबाईल नंबर किंवा PIN चुकीचा आहे.');
+      return setError(pinError?.message || 'मोबाईल नंबर किंवा PIN चुकीचा आहे. ५ चुकीच्या प्रयत्नांनंतर १५ मिनिटे थांबावे लागेल.');
     }
     setSession({ ...data.session });
     setParentPin('');
