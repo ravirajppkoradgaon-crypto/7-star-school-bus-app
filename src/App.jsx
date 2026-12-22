@@ -28,6 +28,8 @@ export default function App() {
   const [latestLocations, setLatestLocations] = useState([]);
   const [gpsMessage, setGpsMessage] = useState('');
   const gpsWatchId = useRef(null);
+  const notifiedArrivalKeys = useRef(new Set());
+  const [arrivalAlerts, setArrivalAlerts] = useState([]);
   const lastGpsSentAt = useRef(0);
   const [feeForm, setFeeForm] = useState({ student_id: '', academic_year: new Date().toISOString().slice(0,7), total_fee: '', due_date: '', notes: '' });
   const [paymentForm, setPaymentForm] = useState({ fee_record_id: '', amount: '', payment_date: new Date().toISOString().slice(0,10), payment_mode: 'रोख', receipt_note: '' });
@@ -183,6 +185,65 @@ export default function App() {
     const timer = setInterval(refreshLocations, 10000);
     return () => { active = false; clearInterval(timer); };
   }, [profile?.role, parentStudents]);
+
+
+  // Parent-side GPS geofence alerts. 500m is an approximate early-warning radius,
+  // not a guaranteed five-minute ETA (traffic and speed can change).
+  useEffect(() => {
+    if (profile?.role !== 'parent' || !parentStudents.length || !latestLocations.length) {
+      if (profile?.role !== 'parent') setArrivalAlerts([]);
+      return;
+    }
+    let cancelled = false;
+    const checkStopProximity = async () => {
+      const tripIds = [...new Set(latestLocations.map(x => x.trip_id).filter(Boolean))];
+      if (!tripIds.length) return;
+      const { data: trips, error: tripError } = await supabase
+        .from('sb_trips').select('id,direction').in('id', tripIds);
+      if (tripError || cancelled) return;
+      const tripById = new Map((trips || []).map(t => [t.id, t]));
+      const distanceMeters = (lat1, lon1, lat2, lon2) => {
+        const rad = value => value * Math.PI / 180;
+        const dLat = rad(lat2 - lat1), dLon = rad(lon2 - lon1);
+        const a = Math.sin(dLat / 2) ** 2 +
+          Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon / 2) ** 2;
+        return 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      };
+      const freshAlerts = [];
+      for (const student of parentStudents) {
+        const location = latestLocations.find(item => item.bus_id === student.bus_id);
+        if (!location || !location.trip_id) continue;
+        const tripInfo = tripById.get(location.trip_id);
+        if (!tripInfo?.direction) continue;
+        const isReturn = tripInfo.direction === 'from_school';
+        const targetLat = isReturn ? student.drop_latitude : student.pickup_latitude;
+        const targetLon = isReturn ? student.drop_longitude : student.pickup_longitude;
+        if (targetLat == null || targetLon == null) continue;
+        const distance = distanceMeters(Number(location.latitude), Number(location.longitude), Number(targetLat), Number(targetLon));
+        const key = [location.trip_id, student.id, tripInfo.direction].join(':');
+        if (distance <= 500 && !notifiedArrivalKeys.current.has(key)) {
+          notifiedArrivalKeys.current.add(key);
+          freshAlerts.push({
+            id: key,
+            studentName: student.full_name,
+            stopName: isReturn ? 'ड्रॉप ठिकाण' : (student.pickup_stop || 'पिकअप ठिकाण'),
+            distance: Math.max(0, Math.round(distance)),
+            direction: tripInfo.direction
+          });
+        }
+      }
+      if (!cancelled && freshAlerts.length) {
+        setArrivalAlerts(current => [...freshAlerts, ...current].slice(0, 5));
+        if ('Notification' in window && Notification.permission === 'granted') {
+          freshAlerts.forEach(alert => new Notification('७ स्टार प्रीस्कूल बस', {
+            body: alert.studentName + ' — बस थांब्यापासून सुमारे ' + alert.distance + ' मीटर अंतरावर आहे.'
+          }));
+        }
+      }
+    };
+    checkStopProximity();
+    return () => { cancelled = true; };
+  }, [profile?.role, parentStudents, latestLocations]);
 
   async function loadData() {
     setError('');
@@ -685,6 +746,15 @@ export default function App() {
       </section>
     </>}
 
+    {profile?.role === 'parent' && arrivalAlerts.length > 0 && <section style={{border:'2px solid #16a34a',background:'#f0fdf4'}}>
+      <h2>🔔 बस जवळ येत आहे!</h2>
+      {arrivalAlerts.map(alert => <article key={alert.id}>
+        <b>{alert.studentName}</b>
+        <p>बस {alert.stopName} पासून सुमारे {alert.distance} मीटर अंतरावर आहे.</p>
+        <p>कृपया तयार राहा. हा अंदाजे जवळ येण्याचा अलर्ट आहे.</p>
+        <button type="button" onClick={() => setArrivalAlerts(current => current.filter(item => item.id !== alert.id))}>ठीक आहे</button>
+      </article>)}
+    </section>}
     {profile?.role === 'parent' && <><section><h2>👨‍👩‍👧 पालक विभाग</h2><p>आपले स्वागत आहे, {profile.full_name}</p></section>
       <section><h2>🚌 तुमच्या बसचे Live लोकेशन</h2>
         {parentStudents.map(s => {
