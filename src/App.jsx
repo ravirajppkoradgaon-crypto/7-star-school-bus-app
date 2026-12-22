@@ -17,6 +17,7 @@ export default function App() {
   const [feeRecords, setFeeRecords] = useState([]);
   const [feePayments, setFeePayments] = useState([]);
   const [parentStudents, setParentStudents] = useState([]);
+  const [attendanceRecords, setAttendanceRecords] = useState([]);
   const [feeForm, setFeeForm] = useState({ student_id: '', academic_year: '२०२६-२७', total_fee: '', due_date: '', notes: '' });
   const [paymentForm, setPaymentForm] = useState({ fee_record_id: '', amount: '', payment_date: new Date().toISOString().slice(0,10), payment_mode: 'रोख', receipt_note: '' });
   const [error, setError] = useState('');
@@ -59,7 +60,8 @@ export default function App() {
       ['शैक्षणिक वर्ष:','Academic year:'],['जमा नोंदी:','Payment history:'],
       ['शुल्काची नोंद अद्याप उपलब्ध नाही.','No fee record available yet.'],
       ['आपल्या खात्याशी विद्यार्थी जोडलेला नाही. कृपया शाळेशी संपर्क साधा.','No student is linked to your account. Please contact the school.'],
-      ['वापरकर्त्याची माहिती उपलब्ध नाही.','User profile is unavailable.']
+      ['वापरकर्त्याची माहिती उपलब्ध नाही.','User profile is unavailable.'],
+      ['विद्यार्थी उपस्थिती','Student Attendance'],['बस मध्ये चढला','Boarded the bus'],['बस मधून उतरला','Dropped off'],['अजून उपस्थिती नोंद नाही.','No attendance recorded yet.'],['फेरी सुरू केल्यानंतर उपस्थिती नोंदवता येईल.','Attendance can be marked after starting a trip.']
     ];
     const toEnglish = (value) => dictionary.reduce((text, pair) => text.split(pair[0]).join(pair[1]), value);
     const toMarathi = (value) => dictionary.reduce((text, pair) => text.split(pair[1]).join(pair[0]), value);
@@ -119,18 +121,19 @@ export default function App() {
   }
 
   async function loadAdminData() {
-    const [b, r, s, d, fr, fp] = await Promise.all([
+    const [b, r, s, d, fr, fp, at] = await Promise.all([
       supabase.from('sb_buses').select('*').order('created_at', { ascending: false }),
       supabase.from('sb_routes').select('*').order('created_at', { ascending: false }),
       supabase.from('sb_students').select('*').order('created_at', { ascending: false }),
       supabase.from('sb_profiles').select('user_id,full_name,phone').eq('role', 'driver'),
       supabase.from('sb_fee_records').select('*').order('created_at', { ascending: false }),
-      supabase.from('sb_fee_payments').select('*').order('payment_date', { ascending: false })
+      supabase.from('sb_fee_payments').select('*').order('payment_date', { ascending: false }),
+      supabase.from('sb_attendance').select('*').order('created_at', { ascending: false }).limit(100)
     ]);
-    const problem = b.error || r.error || s.error || d.error || fr.error || fp.error;
+    const problem = b.error || r.error || s.error || d.error || fr.error || fp.error || at.error;
     if (problem) return setError(problem.message);
     setBuses(b.data || []); setRoutes(r.data || []); setStudents(s.data || []); setDrivers(d.data || []);
-    setFeeRecords(fr.data || []); setFeePayments(fp.data || []);
+    setFeeRecords(fr.data || []); setFeePayments(fp.data || []); setAttendanceRecords(at.data || []);
   }
 
   async function loadDriverData() {
@@ -148,6 +151,11 @@ export default function App() {
     const problem = r.error || s.error || t.error;
     if (problem) return setError(problem.message);
     setRoute(r.data?.[0] || null); setStudents(s.data || []); setTrip(t.data?.[0] || null);
+    if (t.data?.[0]) {
+      const today = new Date().toLocaleDateString('en-CA');
+      const { data: marks, error: markError } = await supabase.from('sb_attendance').select('*').eq('trip_id', t.data[0].id).eq('attendance_date', today);
+      if (markError) setError(markError.message); else setAttendanceRecords(marks || []);
+    } else setAttendanceRecords([]);
   }
 
   async function loadParentData() {
@@ -227,6 +235,20 @@ export default function App() {
       started_at: new Date().toISOString(), status: 'started'
     }).select().single();
     if (tripError) setError(tripError.message); else setTrip(data);
+  }
+
+  async function markAttendance(student, status) {
+    if (!trip) return setError('आधी बस फेरी सुरू करा.');
+    const today = new Date().toLocaleDateString('en-CA');
+    const { error: markError } = await supabase.from('sb_attendance').upsert({
+      student_id: student.id, trip_id: trip.id, attendance_date: today,
+      status, marked_by: session.user.id
+    }, { onConflict: 'student_id,trip_id,attendance_date,status', ignoreDuplicates: true });
+    if (markError) return setError(markError.message);
+    const { data: marks, error: readError } = await supabase.from('sb_attendance').select('*').eq('trip_id', trip.id).eq('attendance_date', today);
+    if (readError) return setError(readError.message);
+    setAttendanceRecords(marks || []);
+    setNotice(`${student.full_name} — ${status} नोंदवले.`);
   }
 
   async function endTrip() {
@@ -329,9 +351,24 @@ export default function App() {
         {trip ? <button className="stop" onClick={endTrip}>बस फेरी समाप्त करा</button>
           : <button onClick={startTrip} disabled={!bus}>बस फेरी सुरू करा</button>}
       </section>
+      <section><h2>👧 विद्यार्थी उपस्थिती</h2>
+        {!trip && <p>फेरी सुरू केल्यानंतर उपस्थिती नोंदवता येईल.</p>}
+        {trip && students.map(s => {
+          const boarded = attendanceRecords.some(a => a.student_id === s.id && a.status === 'बस मध्ये चढला');
+          const dropped = attendanceRecords.some(a => a.student_id === s.id && a.status === 'बस मधून उतरला');
+          return <article key={s.id}><b>{s.full_name}</b><p>इयत्ता: {s.class_name} | थांबा: {s.pickup_stop || '—'}</p>
+            <p>चढताना: {boarded ? '✅ नोंद झाली' : 'नोंद नाही'}　उतरताना: {dropped ? '✅ नोंद झाली' : 'नोंद नाही'}</p>
+            <div className="header-actions"><button type="button" disabled={boarded} onClick={() => markAttendance(s,'बस मध्ये चढला')}>बस मध्ये चढला</button>
+            <button type="button" className="stop" disabled={dropped} onClick={() => markAttendance(s,'बस मधून उतरला')}>बस मधून उतरला</button></div>
+          </article>;
+        })}
+      </section>
     </>}
 
     {profile?.role === 'admin' && <>
+      <section><h2>👧 विद्यार्थी उपस्थिती अहवाल</h2>
+        {attendanceRecords.length ? attendanceRecords.map(a => <article key={a.id}><b>{students.find(s => s.id === a.student_id)?.full_name || 'विद्यार्थी'}</b><p>{a.attendance_date} — {a.status}</p></article>) : <p>अजून उपस्थिती नोंद नाही.</p>}
+      </section>
       <section><h2>👋 प्रशासक डॅशबोर्ड</h2><p>आपले स्वागत आहे, {profile.full_name}</p>
         <p>एकूण बसेस: <b>{buses.length}</b>　मार्ग: <b>{routes.length}</b>　विद्यार्थी: <b>{students.length}</b></p>
       </section>
