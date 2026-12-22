@@ -50,7 +50,7 @@ export default function App() {
   }
 
   async function loadAdminData() {
-    const [b, r, s, d] = await Promise.all([
+    const [b, r, s, d, fr, fp] = await Promise.all([
       supabase.from('sb_buses').select('*').order('created_at', { ascending: false }),
       supabase.from('sb_routes').select('*').order('created_at', { ascending: false }),
       supabase.from('sb_students').select('*').order('created_at', { ascending: false }),
