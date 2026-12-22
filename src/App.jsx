@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { supabase } from './supabase';
 
 export default function App() {
+  const [language, setLanguage] = useState(() => localStorage.getItem('7star-language') || 'en');
   const [session, setSession] = useState(null);
   const [profile, setProfile] = useState(null);
   const [email, setEmail] = useState('');
@@ -23,6 +24,74 @@ export default function App() {
   const [busForm, setBusForm] = useState({ bus_name: '', registration_no: '', driver_user_id: '', capacity: '10' });
   const [routeForm, setRouteForm] = useState({ route_name: '', details: '', bus_id: '', stops: '' });
   const [studentForm, setStudentForm] = useState({ full_name: '', class_name: '', bus_id: '', parent_name: '', parent_phone: '', pickup_stop: '' });
+
+
+  useEffect(() => {
+    localStorage.setItem('7star-language', language);
+    const dictionary = [
+      ['शाळेची बस व्यवस्थापन प्रणाली','School Bus Management System'],
+      ['ई-मेल पत्ता','Email address'],['गुप्तशब्द','Password'],['प्रवेश करा','Log in'],['बाहेर पडा','Log out'],
+      ['माझी बस','My Bus'],['माझा मार्ग','My Route'],['बसची नेमणूक झालेली नाही','No bus assigned'],
+      ['बस क्रमांक:','Bus number:'],['मार्गाची माहिती उपलब्ध नाही','Route information unavailable'],
+      ['विद्यार्थी','Students'],['इयत्ता:','Class:'],['थांबा:','Pickup stop:'],
+      ['बस फेरी व्यवस्थापन','Trip Management'],['बस फेरी समाप्त करा','End Trip'],['बस फेरी सुरू करा','Start Trip'],
+      ['प्रशासक डॅशबोर्ड','Admin Dashboard'],['आपले स्वागत आहे,','Welcome,'],['एकूण बसेस:','Total buses:'],['मार्ग:','Routes:'],
+      ['शुल्क व्यवस्थापन','Fee Management'],['एकूण शुल्क नोंदी:','Fee records:'],['एकूण जमा:','Total collected:'],['एकूण बाकी:','Total outstanding:'],
+      ['विद्यार्थ्याचे वार्षिक शुल्क ठरवा','Set Annual Student Fee'],['विद्यार्थी निवडा','Select student'],
+      ['शैक्षणिक वर्ष (उदा. २०२६-२७)','Academic year (e.g. 2026-27)'],['एकूण फी (₹)','Total fee (₹)'],
+      ['फी भरण्याची अंतिम तारीख','Fee due date'],['शेरा (ऐच्छिक)','Notes (optional)'],['शुल्क नोंद जतन करा','Save Fee Record'],
+      ['फी जमा करा','Record a Payment'],['विद्यार्थी व शैक्षणिक वर्ष','Student and academic year'],['शुल्क नोंद निवडा','Select fee record'],
+      ['जमा रक्कम (₹)','Payment amount (₹)'],['जमा तारीख','Payment date'],['पावती क्रमांक / शेरा','Receipt number / note'],
+      ['फी जमा नोंदवा','Save Payment'],['रोख','Cash'],['यूपीआय','UPI'],['बँक हस्तांतरण','Bank transfer'],['धनादेश','Cheque'],
+      ['विद्यार्थीनिहाय जमा व बाकी','Student-wise fees and balance'],['एकूण फी:','Total fee:'],['जमा:','Paid:'],['बाकी:','Balance:'],
+      ['अंतिम तारीख:','Due date:'],['निश्चित नाही','Not set'],['पालकांना व्हॉट्सॲप स्मरणसंदेश पाठवा','Send WhatsApp Reminder to Parent'],
+      ['बस व्यवस्थापन','Bus Management'],['बसचे नाव','Bus name'],['गाडी क्रमांक','Vehicle registration number'],
+      ['चालक निवडा','Select driver'],['चालक नंतर निवडा','Assign driver later'],['बसची विद्यार्थी क्षमता','Bus capacity'],
+      ['बस समाविष्ट करा','Add Bus'],['क्रमांक:','Number:'],['चालक:','Driver:'],['क्षमता:','Capacity:'],
+      ['बस मार्ग व्यवस्थापन','Bus Route Management'],['मार्गाचे नाव','Route name'],['मार्गाची माहिती','Route details'],
+      ['बस निवडा','Select bus'],['थांब्यांची नावे (स्वल्पविरामाने वेगळी लिहा)','Stop names (comma separated)'],
+      ['मार्ग समाविष्ट करा','Add Route'],['थांबे:','Stops:'],['विद्यार्थी नोंदणी व व्यवस्थापन','Student Registration & Management'],
+      ['विद्यार्थ्याचे संपूर्ण नाव','Student full name'],['वर्ग (उदा. बालवाडी, एलकेजी, यूकेजी)','Class (e.g. Nursery, LKG, UKG)'],
+      ['बस निवडा (अनिवार्य)','Select bus (required)'],['पालकांचे पूर्ण नाव','Parent full name'],['पालकांचा भ्रमणध्वनी क्रमांक','Parent mobile number'],
+      ['विद्यार्थ्याचा बस थांबा','Student pickup stop'],['विद्यार्थी नोंदवा','Add Student'],['पालक:','Parent:'],['मोबाईल:','Mobile:'],
+      ['प्रवेश स्थिती:','Admission status:'],['प्रवेश सुरू','Active'],['प्रवेश रद्द','Cancelled'],['प्रवेश रद्द करा','Cancel Admission'],
+      ['नोंद कायमची पुसून टाका','Delete Record Permanently'],['पालक विभाग','Parent Portal'],['माझ्या पाल्याची फी',"My Child's Fees"],
+      ['शैक्षणिक वर्ष:','Academic year:'],['जमा नोंदी:','Payment history:'],
+      ['शुल्काची नोंद अद्याप उपलब्ध नाही.','No fee record available yet.'],
+      ['आपल्या खात्याशी विद्यार्थी जोडलेला नाही. कृपया शाळेशी संपर्क साधा.','No student is linked to your account. Please contact the school.'],
+      ['वापरकर्त्याची माहिती उपलब्ध नाही.','User profile is unavailable.']
+    ];
+    const toEnglish = (value) => dictionary.reduce((text, pair) => text.split(pair[0]).join(pair[1]), value);
+    const toMarathi = (value) => dictionary.reduce((text, pair) => text.split(pair[1]).join(pair[0]), value);
+    const translate = (root) => {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        const next = language === 'en' ? toEnglish(node.nodeValue) : toMarathi(node.nodeValue);
+        if (next !== node.nodeValue) node.nodeValue = next;
+      }
+      root.querySelectorAll('input[placeholder]').forEach((el) => {
+        const next = language === 'en' ? toEnglish(el.getAttribute('placeholder')) : toMarathi(el.getAttribute('placeholder'));
+        if (next !== el.getAttribute('placeholder')) el.setAttribute('placeholder', next);
+      });
+    };
+    translate(document.getElementById('root'));
+    const observer = new MutationObserver((records) => {
+      records.forEach((record) => {
+        if (record.type === 'characterData') {
+          const next = language === 'en' ? toEnglish(record.target.nodeValue) : toMarathi(record.target.nodeValue);
+          if (next !== record.target.nodeValue) record.target.nodeValue = next;
+        } else record.addedNodes.forEach((node) => {
+          if (node.nodeType === Node.TEXT_NODE) {
+            const next = language === 'en' ? toEnglish(node.nodeValue) : toMarathi(node.nodeValue);
+            if (next !== node.nodeValue) node.nodeValue = next;
+          } else if (node.nodeType === Node.ELEMENT_NODE) translate(node);
+        });
+      });
+    });
+    observer.observe(document.getElementById('root'), {subtree:true, childList:true, characterData:true});
+    return () => observer.disconnect();
+  }, [language]);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
@@ -230,7 +299,7 @@ export default function App() {
   }
 
   if (!session) return <div className="login">
-    <h1>⭐ ७ स्टार प्रीस्कूल बस</h1><h2>शाळेची बस व्यवस्थापन प्रणाली</h2>
+    <div className="language-picker"><label>Language / भाषा</label><select value={language} onChange={e => setLanguage(e.target.value)}><option value="en">English</option><option value="mr">मराठी</option></select></div><h1>⭐ ७ स्टार प्रीस्कूल बस</h1><h2>शाळेची बस व्यवस्थापन प्रणाली</h2>
     <form onSubmit={login}>
       <input type="email" placeholder="ई-मेल पत्ता" value={email} onChange={e => setEmail(e.target.value)} required />
       <input type="password" placeholder="गुप्तशब्द" value={password} onChange={e => setPassword(e.target.value)} required />
@@ -240,7 +309,7 @@ export default function App() {
   </div>;
 
   return <main>
-    <header><h1>⭐ ७ स्टार प्रीस्कूल बस</h1><button onClick={() => supabase.auth.signOut()}>बाहेर पडा</button></header>
+    <header><h1>⭐ ७ स्टार प्रीस्कूल बस</h1><div className="header-actions"><select aria-label="Language" value={language} onChange={e => setLanguage(e.target.value)}><option value="en">English</option><option value="mr">मराठी</option></select><button onClick={() => supabase.auth.signOut()}>बाहेर पडा</button></div></header>
     {error && <p className="error">{error}</p>}
     {notice && <p className="success">{notice}</p>}
 
