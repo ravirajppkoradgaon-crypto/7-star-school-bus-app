@@ -302,6 +302,36 @@ export default function App() {
     setNotice('फी जमा झाल्याची नोंद केली.'); await loadAdminData();
   }
 
+  function printFeeReceipt(payment, fee, student) {
+    if (!payment || !fee || !student) return setError('पावतीसाठी आवश्यक माहिती उपलब्ध नाही.');
+    const receiptNo = String(payment.id || '').replace(/-/g, '').slice(-8).toUpperCase();
+    const paid = Number(payment.amount || 0);
+    const totalPaid = paidForFee(fee.id);
+    const balance = Math.max(0, Number(fee.total_fee || 0) - totalPaid);
+    const w = window.open('', '_blank', 'width=760,height=850');
+    if (!w) return setError('पावती उघडण्यासाठी Pop-up परवानगी द्या.');
+    const esc = (v) => String(v ?? '—').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    w.document.write(`<!doctype html><html lang="mr"><head><meta charset="utf-8"><title>फी पावती - ${receiptNo}</title>
+      <style>body{font-family:Arial,'Noto Sans Devanagari',sans-serif;padding:32px;color:#172033}.receipt{max-width:680px;margin:auto;border:2px solid #263b67;border-radius:14px;padding:28px}.head{text-align:center;border-bottom:1px solid #ccd3df;padding-bottom:18px}.head h1{margin:0;color:#263b67}.muted{color:#64748b}.row{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid #e5e7eb}.amount{font-size:26px;font-weight:bold;color:#166534}.foot{margin-top:28px;display:flex;justify-content:space-between}.actions{text-align:center;margin:20px}.actions button{padding:10px 22px;margin:4px}@media print{.actions{display:none}body{padding:0}.receipt{border:1px solid #333}}</style></head><body>
+      <div class="receipt"><div class="head"><h1>⭐ ७ स्टार प्रीस्कूल</h1><p>फी भरल्याची अधिकृत पावती</p></div>
+      <div class="row"><span>पावती क्रमांक</span><b>${esc(receiptNo)}</b></div>
+      <div class="row"><span>विद्यार्थ्याचे नाव</span><b>${esc(student.full_name)}</b></div>
+      <div class="row"><span>वर्ग</span><b>${esc(student.class_name)}</b></div>
+      <div class="row"><span>महिना</span><b>${esc(fee.academic_year)}</b></div>
+      <div class="row"><span>फी जमा तारीख</span><b>${esc(payment.payment_date)}</b></div>
+      <div class="row"><span>पेमेंट पद्धत</span><b>${esc(payment.payment_mode)}</b></div>
+      <div class="row"><span>एकूण मासिक फी</span><b>₹${Number(fee.total_fee || 0).toLocaleString('en-IN')}</b></div>
+      <div class="row"><span>या पावतीतील जमा रक्कम</span><b class="amount">₹${paid.toLocaleString('en-IN')}</b></div>
+      <div class="row"><span>एकूण जमा</span><b>₹${totalPaid.toLocaleString('en-IN')}</b></div>
+      <div class="row"><span>बाकी रक्कम</span><b>₹${balance.toLocaleString('en-IN')}</b></div>
+      <div class="row"><span>शेरा</span><b>${esc(payment.receipt_note)}</b></div>
+      <div class="foot"><span>पालकांची सही: __________</span><span>अधिकृत सही: __________</span></div>
+      <p class="muted" style="text-align:center;margin-top:28px">ही संगणकीय पावती आहे. ७ स्टार प्रीस्कूल बस</p></div>
+      <div class="actions"><button onclick="window.print()">प्रिंट / PDF सेव्ह करा</button><button onclick="window.close()">बंद करा</button></div>
+      </body></html>`);
+    w.document.close();
+  }
+
   function sendFeeReminder(student, fee) {
     const balance = balanceForFee(fee);
     let phone = (student.parent_phone || '').replace(/\D/g, '');
@@ -571,6 +601,7 @@ export default function App() {
           <b>{student?.full_name || 'विद्यार्थी'} - {f.academic_year}</b>
           <p>महिन्याची फी: ₹{Number(f.total_fee).toLocaleString('en-IN')} | जमा: ₹{paidForFee(f.id).toLocaleString('en-IN')} | बाकी: <b>₹{balanceForFee(f).toLocaleString('en-IN')}</b></p>
           <p>अंतिम तारीख: {f.due_date || 'निश्चित नाही'}</p>
+          {feePayments.filter(p => p.fee_record_id === f.id).map(p => <p key={p.id}>जमा: ₹{Number(p.amount).toLocaleString('en-IN')} — {p.payment_date} <button type="button" onClick={() => printFeeReceipt(p,f,student)}>पावती प्रिंट / PDF</button></p>)}
           {balanceForFee(f) > 0 && student && <button type="button" onClick={() => sendFeeReminder(student,f)}>पालकांना व्हॉट्सॲप स्मरणसंदेश पाठवा</button>}
         </article>; })}
       </section>
@@ -645,7 +676,7 @@ export default function App() {
           {feeRecords.filter(f => f.student_id === s.id).map(f => <div key={f.id}><p>महिना: {f.academic_year}</p>
             <p>एकूण फी: ₹{Number(f.total_fee).toLocaleString('en-IN')} | जमा: ₹{paidForFee(f.id).toLocaleString('en-IN')} | बाकी: <b>₹{balanceForFee(f).toLocaleString('en-IN')}</b></p>
             <p>अंतिम तारीख: {f.due_date || '—'}</p>
-            <p>जमा नोंदी:</p>{feePayments.filter(p => p.fee_record_id === f.id).map(p => <p key={p.id}>{p.payment_date} — ₹{Number(p.amount).toLocaleString('en-IN')} ({p.payment_mode})</p>)}
+            <p>जमा नोंदी:</p>{feePayments.filter(p => p.fee_record_id === f.id).map(p => <p key={p.id}>{p.payment_date} — ₹{Number(p.amount).toLocaleString('en-IN')} ({p.payment_mode}) <button type="button" onClick={() => printFeeReceipt(p,f,s)}>पावती डाउनलोड / प्रिंट</button></p>)}
           </div>)}
           {!feeRecords.some(f => f.student_id === s.id) && <p>शुल्काची नोंद अद्याप उपलब्ध नाही.</p>}
         </article>)}
