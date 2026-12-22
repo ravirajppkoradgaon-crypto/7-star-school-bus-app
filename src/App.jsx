@@ -27,13 +27,13 @@ export default function App() {
   const [gpsMessage, setGpsMessage] = useState('');
   const gpsWatchId = useRef(null);
   const lastGpsSentAt = useRef(0);
-  const [feeForm, setFeeForm] = useState({ student_id: '', academic_year: '२०२६-२७', total_fee: '', due_date: '', notes: '' });
+  const [feeForm, setFeeForm] = useState({ student_id: '', academic_year: new Date().toISOString().slice(0,7), total_fee: '', due_date: '', notes: '' });
   const [paymentForm, setPaymentForm] = useState({ fee_record_id: '', amount: '', payment_date: new Date().toISOString().slice(0,10), payment_mode: 'रोख', receipt_note: '' });
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busForm, setBusForm] = useState({ bus_name: '', registration_no: '', driver_user_id: '', capacity: '10' });
   const [routeForm, setRouteForm] = useState({ route_name: '', details: '', bus_id: '', stops: '' });
-  const [studentForm, setStudentForm] = useState({ full_name: '', class_name: '', bus_id: '', parent_name: '', parent_phone: '', parent_pin: '', pickup_stop: '' });
+  const [studentForm, setStudentForm] = useState({ full_name: '', class_name: '', bus_id: '', parent_name: '', parent_phone: '', parent_pin: '', pickup_stop: '', monthly_fee: '' });
 
 
   useEffect(() => {
@@ -47,10 +47,10 @@ export default function App() {
       ['बस फेरी व्यवस्थापन','Trip Management'],['बस फेरी समाप्त करा','End Trip'],['बस फेरी सुरू करा','Start Trip'],
       ['प्रशासक डॅशबोर्ड','Admin Dashboard'],['आपले स्वागत आहे,','Welcome,'],['एकूण बसेस:','Total buses:'],['मार्ग:','Routes:'],
       ['शुल्क व्यवस्थापन','Fee Management'],['एकूण शुल्क नोंदी:','Fee records:'],['एकूण जमा:','Total collected:'],['एकूण बाकी:','Total outstanding:'],
-      ['विद्यार्थ्याचे वार्षिक शुल्क ठरवा','Set Annual Student Fee'],['विद्यार्थी निवडा','Select student'],
-      ['शैक्षणिक वर्ष (उदा. २०२६-२७)','Academic year (e.g. 2026-27)'],['एकूण फी (₹)','Total fee (₹)'],
+      ['विद्यार्थ्याचे मासिक शुल्क ठरवा','Set Monthly Student Fee'],['विद्यार्थी निवडा','Select student'],
+      ['महिना निवडा','Select month'],['त्या महिन्याची फी (₹)','Monthly fee (₹)'],
       ['फी भरण्याची अंतिम तारीख','Fee due date'],['शेरा (ऐच्छिक)','Notes (optional)'],['शुल्क नोंद जतन करा','Save Fee Record'],
-      ['फी जमा करा','Record a Payment'],['विद्यार्थी व शैक्षणिक वर्ष','Student and academic year'],['शुल्क नोंद निवडा','Select fee record'],
+      ['फी जमा करा','Record a Payment'],['विद्यार्थी व महिना','Student and month'],['शुल्क नोंद निवडा','Select fee record'],
       ['जमा रक्कम (₹)','Payment amount (₹)'],['जमा तारीख','Payment date'],['पावती क्रमांक / शेरा','Receipt number / note'],
       ['फी जमा नोंदवा','Save Payment'],['रोख','Cash'],['यूपीआय','UPI'],['बँक हस्तांतरण','Bank transfer'],['धनादेश','Cheque'],
       ['विद्यार्थीनिहाय जमा व बाकी','Student-wise fees and balance'],['एकूण फी:','Total fee:'],['जमा:','Paid:'],['बाकी:','Balance:'],
@@ -66,7 +66,7 @@ export default function App() {
       ['विद्यार्थ्याचा बस थांबा','Student pickup stop'],['विद्यार्थी नोंदवा','Add Student'],['पालक:','Parent:'],['मोबाईल:','Mobile:'],
       ['प्रवेश स्थिती:','Admission status:'],['प्रवेश सुरू','Active'],['प्रवेश रद्द','Cancelled'],['प्रवेश रद्द करा','Cancel Admission'],
       ['नोंद कायमची पुसून टाका','Delete Record Permanently'],['पालक विभाग','Parent Portal'],['माझ्या पाल्याची फी',"My Child's Fees"],
-      ['शैक्षणिक वर्ष:','Academic year:'],['जमा नोंदी:','Payment history:'],
+      ['महिना:','Month:'],['जमा नोंदी:','Payment history:'],
       ['शुल्काची नोंद अद्याप उपलब्ध नाही.','No fee record available yet.'],
       ['आपल्या खात्याशी विद्यार्थी जोडलेला नाही. कृपया शाळेशी संपर्क साधा.','No student is linked to your account. Please contact the school.'],
       ['वापरकर्त्याची माहिती उपलब्ध नाही.','User profile is unavailable.'],
@@ -282,7 +282,7 @@ export default function App() {
       notes: feeForm.notes.trim(), updated_at: new Date().toISOString()
     }, { onConflict: 'student_id,academic_year' });
     if (saveError) return setError(saveError.message);
-    setFeeForm({ student_id: '', academic_year: '२०२६-२७', total_fee: '', due_date: '', notes: '' });
+    setFeeForm({ student_id: '', academic_year: new Date().toISOString().slice(0,7), total_fee: '', due_date: '', notes: '' });
     setNotice('शुल्काची नोंद जतन झाली.'); await loadAdminData();
   }
 
@@ -307,7 +307,7 @@ export default function App() {
     let phone = (student.parent_phone || '').replace(/\D/g, '');
     if (phone.length === 10) phone = '91' + phone;
     if (!phone) return setError('या पालकांचा मोबाईल क्रमांक उपलब्ध नाही.');
-    const message = `नमस्कार ${student.parent_name || 'पालक'}, ${student.full_name} यांची शैक्षणिक वर्ष ${fee.academic_year} ची फी बाकी आहे. एकूण फी: ₹${Number(fee.total_fee).toLocaleString('en-IN')}, जमा: ₹${paidForFee(fee.id).toLocaleString('en-IN')}, बाकी: ₹${balance.toLocaleString('en-IN')}. कृपया फी जमा करावी. - ७ स्टार प्रीस्कूल`;
+    const message = `नमस्कार ${student.parent_name || 'पालक'}, ${student.full_name} यांची ${fee.academic_year} महिन्याची फी बाकी आहे. एकूण फी: ₹${Number(fee.total_fee).toLocaleString('en-IN')}, जमा: ₹${paidForFee(fee.id).toLocaleString('en-IN')}, बाकी: ₹${balance.toLocaleString('en-IN')}. कृपया फी जमा करावी. - ७ स्टार प्रीस्कूल`;
     window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
   }
 
@@ -434,6 +434,15 @@ export default function App() {
     setNotice('विद्यार्थी नोंद हटवली.'); await loadAdminData();
   }
 
+  async function updateStudentMonthlyFee(studentId, amount) {
+    const fee = Number(amount);
+    if (!Number.isFinite(fee) || fee < 0) return setError('मासिक फी योग्य टाका.');
+    const { error: updateError } = await supabase.from('sb_students').update({ monthly_fee: fee }).eq('id', studentId);
+    if (updateError) return setError(updateError.message);
+    setNotice('विद्यार्थ्याची मासिक फी अपडेट झाली.');
+    await loadAdminData();
+  }
+
   async function addStudent(e) {
     e.preventDefault(); setError(''); setNotice('');
     const fullName = studentForm.full_name.trim();
@@ -451,11 +460,11 @@ export default function App() {
       full_name: fullName, class_name: className,
       bus_id: studentForm.bus_id, parent_name: studentForm.parent_name.trim(),
       parent_phone: parentPhone, pickup_stop: studentForm.pickup_stop.trim(),
-      active: true
+      monthly_fee: Number(studentForm.monthly_fee || 0), active: true
     });
     if (saveError) return setError(saveError.message);
     const { error: pinError } = await supabase.rpc('sb_set_parent_pin', { p_phone: parentPhone, p_pin: studentForm.parent_pin });
-    setStudentForm({ full_name: '', class_name: '', bus_id: '', parent_name: '', parent_phone: '', parent_pin: '', pickup_stop: '' });
+    setStudentForm({ full_name: '', class_name: '', bus_id: '', parent_name: '', parent_phone: '', parent_pin: '', pickup_stop: '', monthly_fee: '' });
     if (pinError) setError('विद्यार्थी नोंदला; मात्र PIN सेट करताना त्रुटी: ' + pinError.message);
     else setNotice('विद्यार्थी आणि पालक PIN यशस्वीपणे जतन झाले.');
     await loadAdminData();
@@ -531,14 +540,14 @@ export default function App() {
 
       <section><h2>💰 शुल्क व्यवस्थापन</h2>
         <p>एकूण शुल्क नोंदी: <b>{feeRecords.length}</b>　एकूण जमा: <b>₹{feePayments.reduce((sum,p) => sum + Number(p.amount || 0), 0).toLocaleString('en-IN')}</b>　एकूण बाकी: <b>₹{feeRecords.reduce((sum,f) => sum + balanceForFee(f), 0).toLocaleString('en-IN')}</b></p>
-        <h3>विद्यार्थ्याचे वार्षिक शुल्क ठरवा</h3>
+        <h3>विद्यार्थ्याचे मासिक शुल्क ठरवा</h3>
         <form onSubmit={saveFee}>
           <label>विद्यार्थी निवडा</label>
-          <select value={feeForm.student_id} onChange={e => setFeeForm({...feeForm,student_id:e.target.value})} required>
+          <select value={feeForm.student_id} onChange={e => { const selected = students.find(s => s.id === e.target.value); setFeeForm({...feeForm,student_id:e.target.value,total_fee:selected?.monthly_fee ? String(selected.monthly_fee) : ''}); }} required>
             <option value="">विद्यार्थी निवडा</option>{students.filter(s => s.active).map(s => <option key={s.id} value={s.id}>{s.full_name} - {s.class_name}</option>)}
           </select>
-          <input placeholder="शैक्षणिक वर्ष (उदा. २०२६-२७)" value={feeForm.academic_year} onChange={e => setFeeForm({...feeForm,academic_year:e.target.value})} required />
-          <input type="number" min="0" step="0.01" placeholder="एकूण फी (₹)" value={feeForm.total_fee} onChange={e => setFeeForm({...feeForm,total_fee:e.target.value})} required />
+          <label>महिना निवडा</label><input type="month" value={feeForm.academic_year} onChange={e => setFeeForm({...feeForm,academic_year:e.target.value})} required />
+          <input type="number" min="0" step="0.01" placeholder="त्या महिन्याची फी (₹)" value={feeForm.total_fee} onChange={e => setFeeForm({...feeForm,total_fee:e.target.value})} required />
           <label>फी भरण्याची अंतिम तारीख</label>
           <input type="date" value={feeForm.due_date} onChange={e => setFeeForm({...feeForm,due_date:e.target.value})} />
           <input placeholder="शेरा (ऐच्छिक)" value={feeForm.notes} onChange={e => setFeeForm({...feeForm,notes:e.target.value})} />
@@ -560,7 +569,7 @@ export default function App() {
         <h3>विद्यार्थीनिहाय जमा व बाकी</h3>
         {feeRecords.map(f => { const student = students.find(s => s.id === f.student_id); return <article key={f.id}>
           <b>{student?.full_name || 'विद्यार्थी'} - {f.academic_year}</b>
-          <p>एकूण फी: ₹{Number(f.total_fee).toLocaleString('en-IN')} | जमा: ₹{paidForFee(f.id).toLocaleString('en-IN')} | बाकी: <b>₹{balanceForFee(f).toLocaleString('en-IN')}</b></p>
+          <p>महिन्याची फी: ₹{Number(f.total_fee).toLocaleString('en-IN')} | जमा: ₹{paidForFee(f.id).toLocaleString('en-IN')} | बाकी: <b>₹{balanceForFee(f).toLocaleString('en-IN')}</b></p>
           <p>अंतिम तारीख: {f.due_date || 'निश्चित नाही'}</p>
           {balanceForFee(f) > 0 && student && <button type="button" onClick={() => sendFeeReminder(student,f)}>पालकांना व्हॉट्सॲप स्मरणसंदेश पाठवा</button>}
         </article>; })}
@@ -606,10 +615,11 @@ export default function App() {
           <input placeholder="पालकांचे पूर्ण नाव" value={studentForm.parent_name} onChange={e => setStudentForm({...studentForm,parent_name:e.target.value})} />
           <input type="tel" maxLength="10" placeholder="पालकांचा भ्रमणध्वनी क्रमांक" value={studentForm.parent_phone} onChange={e => setStudentForm({...studentForm,parent_phone:e.target.value.replace(/\D/g,'').slice(0,10)})} required />
           <input type="password" inputMode="numeric" maxLength="6" placeholder="पालकांचा PIN (६ अंकी)" value={studentForm.parent_pin} onChange={e => setStudentForm({...studentForm,parent_pin:e.target.value.replace(/\D/g,'').slice(0,6)})} required />
+          <input type="number" min="0" step="0.01" placeholder="मासिक फी (₹)" value={studentForm.monthly_fee} onChange={e => setStudentForm({...studentForm,monthly_fee:e.target.value})} required />
           <input placeholder="विद्यार्थ्याचा बस थांबा" value={studentForm.pickup_stop} onChange={e => setStudentForm({...studentForm,pickup_stop:e.target.value})} />
           <button type="submit">+ विद्यार्थी नोंदवा</button>
         </form>
-        {students.map(s => <article key={s.id}><b>{s.full_name}</b><p>इयत्ता: {s.class_name || '—'} | बस: {buses.find(b => b.id === s.bus_id)?.bus_name || 'नेमणूक केलेली नाही'}</p><p>पालक: {s.parent_name || '—'} | मोबाईल: {s.parent_phone || '—'} | थांबा: {s.pickup_stop || '—'}</p>{s.active && <form onSubmit={e => { e.preventDefault(); setParentPinForStudent(s); }}><input type="password" inputMode="numeric" maxLength="6" placeholder="पालकांचा ६ अंकी PIN" value={pinInputs[s.id] || ''} onChange={e => setPinInputs(current => ({...current,[s.id]:e.target.value.replace(/\D/g,'').slice(0,6)}))} required /><button type="submit">PIN सेट / बदल करा</button></form>}<p>प्रवेश स्थिती: {s.active ? 'प्रवेश सुरू' : 'प्रवेश रद्द'}</p>{s.active && <button type="button" className="stop" onClick={() => cancelStudent(s.id)}>प्रवेश रद्द करा</button>} <button type="button" onClick={() => deleteStudent(s.id)}>नोंद कायमची पुसून टाका</button></article>)}
+        {students.map(s => <article key={s.id}><b>{s.full_name}</b><p>इयत्ता: {s.class_name || '—'} | बस: {buses.find(b => b.id === s.bus_id)?.bus_name || 'नेमणूक केलेली नाही'}</p><p>पालक: {s.parent_name || '—'} | मोबाईल: {s.parent_phone || '—'} | थांबा: {s.pickup_stop || '—'}</p><p>मासिक फी: ₹{Number(s.monthly_fee || 0).toLocaleString('en-IN')}</p><form onSubmit={e => { e.preventDefault(); updateStudentMonthlyFee(s.id, e.currentTarget.elements.monthly_fee.value); }}><input name="monthly_fee" type="number" min="0" step="0.01" defaultValue={s.monthly_fee || 0} placeholder="मासिक फी (₹)" required /><button type="submit">मासिक फी अपडेट करा</button></form>{s.active && <form onSubmit={e => { e.preventDefault(); setParentPinForStudent(s); }}><input type="password" inputMode="numeric" maxLength="6" placeholder="पालकांचा ६ अंकी PIN" value={pinInputs[s.id] || ''} onChange={e => setPinInputs(current => ({...current,[s.id]:e.target.value.replace(/\D/g,'').slice(0,6)}))} required /><button type="submit">PIN सेट / बदल करा</button></form>}<p>प्रवेश स्थिती: {s.active ? 'प्रवेश सुरू' : 'प्रवेश रद्द'}</p>{s.active && <button type="button" className="stop" onClick={() => cancelStudent(s.id)}>प्रवेश रद्द करा</button>} <button type="button" onClick={() => deleteStudent(s.id)}>नोंद कायमची पुसून टाका</button></article>)}
       </section>
     </>}
 
@@ -632,7 +642,7 @@ export default function App() {
       </section>
       <section><h2>💰 माझ्या पाल्याची फी</h2>
         {parentStudents.map(s => <article key={s.id}><b>{s.full_name}</b><p>वर्ग: {s.class_name || '—'}</p>
-          {feeRecords.filter(f => f.student_id === s.id).map(f => <div key={f.id}><p>शैक्षणिक वर्ष: {f.academic_year}</p>
+          {feeRecords.filter(f => f.student_id === s.id).map(f => <div key={f.id}><p>महिना: {f.academic_year}</p>
             <p>एकूण फी: ₹{Number(f.total_fee).toLocaleString('en-IN')} | जमा: ₹{paidForFee(f.id).toLocaleString('en-IN')} | बाकी: <b>₹{balanceForFee(f).toLocaleString('en-IN')}</b></p>
             <p>अंतिम तारीख: {f.due_date || '—'}</p>
             <p>जमा नोंदी:</p>{feePayments.filter(p => p.fee_record_id === f.id).map(p => <p key={p.id}>{p.payment_date} — ₹{Number(p.amount).toLocaleString('en-IN')} ({p.payment_mode})</p>)}
