@@ -156,7 +156,7 @@ export default function App() {
   }
 
   if (!session) return <div className="login">
-    <h1>⭐ 7 Star Preschool</h1><h2>School Bus App</h2>
+    <h1>⭐ 7 STAR SMART RIDE</h1><h2>School Bus App</h2>
     <form onSubmit={login}>
       <input type="email" placeholder="ईमेल" value={email} onChange={e => setEmail(e.target.value)} required />
       <input type="password" placeholder="पासवर्ड" value={password} onChange={e => setPassword(e.target.value)} required />
@@ -166,7 +166,7 @@ export default function App() {
   </div>;
 
   return <main>
-    <header><h1>⭐ 7 Star Preschool</h1><button onClick={() => supabase.auth.signOut()}>Logout</button></header>
+    <header><h1>⭐ 7 STAR SMART RIDE</h1><button onClick={() => supabase.auth.signOut()}>Logout</button></header>
     {error && <p className="error">{error}</p>}
     {notice && <p className="success">{notice}</p>}
 
