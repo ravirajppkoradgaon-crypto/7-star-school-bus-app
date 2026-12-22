@@ -32,6 +32,13 @@ export default function App() {
   const [feePayments, setFeePayments] = useState([]);
   const [parentStudents, setParentStudents] = useState([]);
   const [attendanceRecords, setAttendanceRecords] = useState([]);
+  const [parentAbsences, setParentAbsences] = useState([]);
+  const [driverAbsences, setDriverAbsences] = useState([]);
+  const [adminAbsences, setAdminAbsences] = useState([]);
+  const [absenceDate, setAbsenceDate] = useState(new Date().toLocaleDateString('en-CA'));
+  const [absenceReason, setAbsenceReason] = useState('');
+  const [absenceStudentId, setAbsenceStudentId] = useState('');
+  const [absenceBusy, setAbsenceBusy] = useState(false);
   const [latestLocations, setLatestLocations] = useState([]);
   const [gpsMessage, setGpsMessage] = useState('');
   const gpsWatchId = useRef(null);
@@ -339,14 +346,15 @@ export default function App() {
   }
 
   async function loadAdminData() {
-    const [b, r, s, d, fr, fp, at] = await Promise.all([
+    const [b, r, s, d, fr, fp, at, abs] = await Promise.all([
       supabase.from('sb_buses').select('*').order('created_at', { ascending: false }),
       supabase.from('sb_routes').select('*').order('created_at', { ascending: false }),
       supabase.from('sb_students').select('*').order('created_at', { ascending: false }),
       supabase.from('sb_profiles').select('user_id,full_name,phone').eq('role', 'driver'),
       supabase.from('sb_fee_records').select('*').order('created_at', { ascending: false }),
       supabase.from('sb_fee_payments').select('*').order('payment_date', { ascending: false }),
-      supabase.from('sb_attendance').select('*').order('created_at', { ascending: false }).limit(100)
+      supabase.from('sb_attendance').select('*').order('created_at', { ascending: false }).limit(100),
+      supabase.from('sb_student_absences').select('*').gte('absence_date', new Date().toLocaleDateString('en-CA')).order('absence_date').limit(100)
     ]);
     // Keep each successfully loaded section visible even if an unrelated table fails.
     if (!b.error) setBuses(b.data || []);
@@ -356,6 +364,7 @@ export default function App() {
     if (!fr.error) setFeeRecords(fr.data || []);
     if (!fp.error) setFeePayments(fp.data || []);
     if (!at.error) setAttendanceRecords(at.data || []);
+    if (!abs.error) setAdminAbsences(abs.data || []);
     const failed = [b,r,s,d,fr,fp,at].filter(x => x.error).map(x => x.error.message);
     if (failed.length) setError('काही माहिती लोड झाली नाही: ' + [...new Set(failed)].join(' | '));
     else setError('');
@@ -375,7 +384,15 @@ export default function App() {
     ]);
     const problem = r.error || s.error || t.error;
     if (problem) return setError(problem.message);
-    setBusRoutes(r.data || []); setRoute((r.data || []).find(x => x.direction === (t.data?.[0]?.direction || 'to_school')) || null); setRouteDirection(t.data?.[0]?.direction || 'to_school'); setStudents(s.data || []); setTrip(t.data?.[0] || null);
+    const today = new Date().toLocaleDateString('en-CA');
+    const studentIds = (s.data || []).map(x => x.id);
+    const { data: absences, error: absenceError } = studentIds.length
+      ? await supabase.from('sb_student_absences').select('*').in('student_id', studentIds).eq('absence_date', today).eq('is_cancelled', false)
+      : { data: [], error: null };
+    if (absenceError) return setError(absenceError.message);
+    const absentIds = new Set((absences || []).map(x => x.student_id));
+    setDriverAbsences((s.data || []).filter(x => absentIds.has(x.id)));
+    setBusRoutes(r.data || []); setRoute((r.data || []).find(x => x.direction === (t.data?.[0]?.direction || 'to_school')) || null); setRouteDirection(t.data?.[0]?.direction || 'to_school'); setStudents((s.data || []).filter(x => !absentIds.has(x.id))); setTrip(t.data?.[0] || null);
     if (t.data?.[0]) {
       const today = new Date().toLocaleDateString('en-CA');
       const { data: marks, error: markError } = await supabase.from('sb_attendance').select('*').eq('trip_id', t.data[0].id).eq('attendance_date', today);
@@ -389,7 +406,10 @@ export default function App() {
     if (studentError) return setError(studentError.message);
     setParentStudents(ownStudents || []);
     const ids = (ownStudents || []).map(s => s.id);
-    if (!ids.length) { setFeeRecords([]); setFeePayments([]); setAttendanceRecords([]); setBuses([]); return; }
+    if (!ids.length) { setFeeRecords([]); setFeePayments([]); setAttendanceRecords([]); setBuses([]); setParentAbsences([]); return; }
+    const { data: absences, error: absenceError } = await supabase.from('sb_student_absences').select('*').in('student_id', ids).order('absence_date', { ascending: false }).limit(60);
+    if (absenceError) return setError(absenceError.message);
+    setParentAbsences(absences || []);
     const busIds = [...new Set((ownStudents || []).map(s => s.bus_id).filter(Boolean))];
     const [busResult, attendanceResult] = await Promise.all([
       busIds.length ? supabase.from('sb_buses').select('*').in('id', busIds) : Promise.resolve({data:[],error:null}),
@@ -549,6 +569,30 @@ export default function App() {
     if (pinError) return setError(pinError.message);
     setPinInputs(current => ({ ...current, [student.id]: '' }));
     setNotice(student.full_name + ' यांच्या पालकांचा PIN सेट झाला.');
+  }
+
+  async function saveStudentAbsence(e) {
+    e.preventDefault();
+    if (absenceBusy) return;
+    if (!absenceStudentId) return setError('कृपया विद्यार्थी निवडा.');
+    if (!absenceDate) return setError('कृपया तारीख निवडा.');
+    setAbsenceBusy(true); setError(''); setNotice('');
+    const { error: saveError } = await supabase.from('sb_student_absences').upsert({
+      student_id: absenceStudentId, parent_user_id: session.user.id,
+      absence_date: absenceDate, reason: absenceReason.trim() || null, is_cancelled: false
+    }, { onConflict: 'student_id,absence_date' });
+    setAbsenceBusy(false);
+    if (saveError) return setError(saveError.message);
+    setNotice('विद्यार्थी येणार नसल्याची सूचना शाळेला कळवली आहे.');
+    setAbsenceReason('');
+    await loadParentData();
+  }
+
+  async function cancelStudentAbsence(id) {
+    const { error: cancelError } = await supabase.from('sb_student_absences').update({ is_cancelled: true }).eq('id', id);
+    if (cancelError) return setError(cancelError.message);
+    setNotice('अनुपस्थितीची सूचना रद्द केली.');
+    await loadParentData();
   }
 
   async function startTrip() {
@@ -765,6 +809,9 @@ export default function App() {
         {trip ? <><p><b>सध्या सुरू असलेली फेरी:</b> {trip.direction === 'from_school' ? 'शाळेतून येताना' : 'शाळेत जाताना'}</p><button className="stop" onClick={endTrip}>बस फेरी समाप्त करा</button></> : <><label>फेरीची दिशा निवडा</label><select value={routeDirection} onChange={e => { setRouteDirection(e.target.value); setRoute(busRoutes.find(r => r.direction === e.target.value) || null); }}><option value="to_school">शाळेत जाताना (सकाळ)</option><option value="from_school">शाळेतून घरी (दुपारी)</option></select><button onClick={startTrip} disabled={!bus || !busRoutes.some(r => r.direction === routeDirection)}>बस फेरी सुरू करा</button>{!busRoutes.some(r => r.direction === routeDirection) && <p>या दिशेचा मार्ग उपलब्ध नाही. प्रशासकाने मार्ग सेट करावा.</p>}</>}
         {trip && <p>📍 {gpsMessage || 'GPS सुरू होत आहे...'}</p>}
       </section>
+      <section><h2>🚫 आज येणार नसलेले विद्यार्थी</h2>
+        {driverAbsences.length ? driverAbsences.map(s => <article key={s.id}><b>{s.full_name}</b><p>आज अनुपस्थित — या विद्यार्थ्याच्या घरी थांबा घेऊ नका.</p></article>) : <p>आज अनुपस्थितीची कोणतीही सूचना नाही.</p>}
+      </section>
       <section><h2>👧 विद्यार्थी उपस्थिती</h2>
         {!trip && <p>फेरी सुरू केल्यानंतर उपस्थिती नोंदवता येईल.</p>}
         {trip && students.map(s => {
@@ -784,6 +831,9 @@ export default function App() {
         <p>सुरक्षित VAPID Keys सर्व्हरवर तयार होतील आणि Private Key Supabase Vault मध्येच राहील.</p>
         <button type="button" onClick={setupPushNotifications} disabled={pushSetupBusy}>{pushSetupBusy ? 'सेटअप सुरू आहे...' : 'Push Notification सर्व्हर सेटअप करा'}</button>
         {pushSetupDone && <p>✅ Push सर्व्हर तयार आहे. पालक आता फोनवर सूचना सुरू करू शकतात.</p>}
+      </section>
+      <section><h2>🚫 पालकांकडून आलेल्या अनुपस्थिती सूचना</h2>
+        {adminAbsences.filter(a => !a.is_cancelled).length ? adminAbsences.filter(a => !a.is_cancelled).map(a => <article key={a.id}><b>{students.find(s => s.id === a.student_id)?.full_name || 'विद्यार्थी'}</b><p>तारीख: {a.absence_date} | कारण: {a.reason || 'दिलेली नाही'}</p></article>) : <p>सध्या अनुपस्थितीची सूचना नाही.</p>}
       </section>
       <section><h2>👧 विद्यार्थी उपस्थिती अहवाल</h2>
         {attendanceRecords.length ? attendanceRecords.map(a => <article key={a.id}><b>{students.find(s => s.id === a.student_id)?.full_name || 'विद्यार्थी'}</b><p>{a.attendance_date} — {a.status}</p></article>) : <p>अजून उपस्थिती नोंद नाही.</p>}
@@ -898,6 +948,21 @@ export default function App() {
       <section><h2>🔔 फोनवर Push Notification</h2>
         <button type="button" onClick={enableParentNotifications}>{pushEnabled ? 'Push Notification पुन्हा सुरू करा' : 'या फोनवर Push Notification सुरू करा'}</button>
         <p>हे एकदाच करा. त्यानंतर बस थांब्यापासून अंदाजे ५ मिनिटांवर आली की सूचना मिळू शकते. फोनमध्ये Internet आणि Browser Notifications सुरू ठेवा.</p>
+      </section>
+      <section><h2>🚫 आज बसने येणार नाही</h2>
+        <p>विद्यार्थी आज किंवा पुढील दिवशी बसने येणार नसेल, तर इथून आधीच कळवा. ड्रायव्हरला त्या दिवशी तुमच्या घरी थांबावे लागणार नाही.</p>
+        <form onSubmit={saveStudentAbsence}>
+          <label>विद्यार्थी निवडा</label>
+          <select value={absenceStudentId} onChange={e => setAbsenceStudentId(e.target.value)} required>
+            <option value="">विद्यार्थी निवडा</option>
+            {parentStudents.map(s => <option key={s.id} value={s.id}>{s.full_name}</option>)}
+          </select>
+          <label>तारीख</label><input type="date" value={absenceDate} min={new Date().toLocaleDateString('en-CA')} onChange={e => setAbsenceDate(e.target.value)} required />
+          <label>कारण (ऐच्छिक)</label><input value={absenceReason} onChange={e => setAbsenceReason(e.target.value)} placeholder="उदा. तब्येत ठीक नाही / सुट्टी" />
+          <button type="submit" disabled={absenceBusy || !parentStudents.length}>{absenceBusy ? 'सूचना पाठवत आहे...' : 'अनुपस्थितीची सूचना पाठवा'}</button>
+        </form>
+        <h3>माझ्या अनुपस्थितीच्या सूचना</h3>
+        {parentAbsences.length ? parentAbsences.map(a => <article key={a.id}><b>{parentStudents.find(s => s.id === a.student_id)?.full_name || 'विद्यार्थी'}</b><p>{a.absence_date} — {a.is_cancelled ? 'रद्द केली' : 'सूचना पाठवली'}</p>{a.reason && <p>कारण: {a.reason}</p>}{!a.is_cancelled && a.absence_date >= new Date().toLocaleDateString('en-CA') && <button type="button" className="stop" onClick={() => cancelStudentAbsence(a.id)}>सूचना रद्द करा</button>}</article>) : <p>अजून कोणतीही सूचना पाठवलेली नाही.</p>}
       </section>
       <section><h2>🚌 तुमच्या बसचे Live लोकेशन</h2>
         {parentStudents.map(s => {
