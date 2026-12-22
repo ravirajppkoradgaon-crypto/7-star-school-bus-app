@@ -35,7 +35,7 @@ export default function App() {
   const [notice, setNotice] = useState('');
   const [busForm, setBusForm] = useState({ bus_name: '', registration_no: '', driver_user_id: '', capacity: '10' });
   const [routeForm, setRouteForm] = useState({ route_name: '', details: '', bus_id: '', direction: 'to_school', stops: '' });
-  const [studentForm, setStudentForm] = useState({ full_name: '', class_name: '', bus_id: '', parent_name: '', parent_phone: '', parent_pin: '', pickup_stop: '', monthly_fee: '' });
+  const [studentForm, setStudentForm] = useState({ full_name: '', class_name: '', bus_id: '', parent_name: '', parent_phone: '', parent_pin: '', pickup_stop: '', monthly_fee: '', pickup_latitude: '', pickup_longitude: '', drop_latitude: '', drop_longitude: '' });
 
 
   useEffect(() => {
@@ -477,6 +477,25 @@ export default function App() {
     await loadAdminData();
   }
 
+  async function updateStudentStopCoordinates(studentId, form) {
+    const values = {};
+    for (const key of ['pickup_latitude','pickup_longitude','drop_latitude','drop_longitude']) {
+      const raw = form.elements[key].value.trim();
+      values[key] = raw === '' ? null : Number(raw);
+      if (values[key] !== null && !Number.isFinite(values[key])) return setError('कृपया योग्य GPS coordinates टाका.');
+    }
+    if ((values.pickup_latitude === null) !== (values.pickup_longitude === null) ||
+        (values.drop_latitude === null) !== (values.drop_longitude === null)) {
+      return setError('प्रत्येक ठिकाणासाठी Latitude आणि Longitude दोन्ही आवश्यक आहेत.');
+    }
+    if (values.pickup_latitude !== null && (Math.abs(values.pickup_latitude)>90 || Math.abs(values.pickup_longitude)>180)) return setError('Pickup coordinates मर्यादेबाहेर आहेत.');
+    if (values.drop_latitude !== null && (Math.abs(values.drop_latitude)>90 || Math.abs(values.drop_longitude)>180)) return setError('Drop coordinates मर्यादेबाहेर आहेत.');
+    const { error: saveError } = await supabase.from('sb_students').update(values).eq('id', studentId);
+    if (saveError) return setError(saveError.message);
+    setNotice('विद्यार्थ्याचे Pickup आणि Drop GPS ठिकाण जतन झाले.');
+    await loadAdminData();
+  }
+
   async function addStudent(e) {
     e.preventDefault(); setError(''); setNotice('');
     const fullName = studentForm.full_name.trim();
@@ -494,11 +513,15 @@ export default function App() {
       full_name: fullName, class_name: className,
       bus_id: studentForm.bus_id, parent_name: studentForm.parent_name.trim(),
       parent_phone: parentPhone, pickup_stop: studentForm.pickup_stop.trim(),
+      pickup_latitude: studentForm.pickup_latitude === '' ? null : Number(studentForm.pickup_latitude),
+      pickup_longitude: studentForm.pickup_longitude === '' ? null : Number(studentForm.pickup_longitude),
+      drop_latitude: studentForm.drop_latitude === '' ? null : Number(studentForm.drop_latitude),
+      drop_longitude: studentForm.drop_longitude === '' ? null : Number(studentForm.drop_longitude),
       monthly_fee: Number(studentForm.monthly_fee || 0), active: true
     });
     if (saveError) return setError(saveError.message);
     const { error: pinError } = await supabase.rpc('sb_set_parent_pin', { p_phone: parentPhone, p_pin: studentForm.parent_pin });
-    setStudentForm({ full_name: '', class_name: '', bus_id: '', parent_name: '', parent_phone: '', parent_pin: '', pickup_stop: '', monthly_fee: '' });
+    setStudentForm({ full_name: '', class_name: '', bus_id: '', parent_name: '', parent_phone: '', parent_pin: '', pickup_stop: '', monthly_fee: '', pickup_latitude: '', pickup_longitude: '', drop_latitude: '', drop_longitude: '' });
     if (pinError) setError('विद्यार्थी नोंदला; मात्र PIN सेट करताना त्रुटी: ' + pinError.message);
     else setNotice('विद्यार्थी आणि पालक PIN यशस्वीपणे जतन झाले.');
     await loadAdminData();
@@ -652,9 +675,13 @@ export default function App() {
           <input type="password" inputMode="numeric" maxLength="6" placeholder="पालकांचा PIN (६ अंकी)" value={studentForm.parent_pin} onChange={e => setStudentForm({...studentForm,parent_pin:e.target.value.replace(/\D/g,'').slice(0,6)})} required />
           <input type="number" min="0" step="0.01" placeholder="मासिक फी (₹)" value={studentForm.monthly_fee} onChange={e => setStudentForm({...studentForm,monthly_fee:e.target.value})} required />
           <input placeholder="विद्यार्थ्याचा बस थांबा" value={studentForm.pickup_stop} onChange={e => setStudentForm({...studentForm,pickup_stop:e.target.value})} />
+          <p><b>Pickup GPS ठिकाण (ऐच्छिक)</b></p>
+          <div className="header-actions"><input type="number" step="any" placeholder="Pickup Latitude" value={studentForm.pickup_latitude} onChange={e => setStudentForm({...studentForm,pickup_latitude:e.target.value})} /><input type="number" step="any" placeholder="Pickup Longitude" value={studentForm.pickup_longitude} onChange={e => setStudentForm({...studentForm,pickup_longitude:e.target.value})} /></div>
+          <p><b>Drop GPS ठिकाण (ऐच्छिक)</b></p>
+          <div className="header-actions"><input type="number" step="any" placeholder="Drop Latitude" value={studentForm.drop_latitude} onChange={e => setStudentForm({...studentForm,drop_latitude:e.target.value})} /><input type="number" step="any" placeholder="Drop Longitude" value={studentForm.drop_longitude} onChange={e => setStudentForm({...studentForm,drop_longitude:e.target.value})} /></div>
           <button type="submit">+ विद्यार्थी नोंदवा</button>
         </form>
-        {students.map(s => <article key={s.id}><b>{s.full_name}</b><p>इयत्ता: {s.class_name || '—'} | बस: {buses.find(b => b.id === s.bus_id)?.bus_name || 'नेमणूक केलेली नाही'}</p><p>पालक: {s.parent_name || '—'} | मोबाईल: {s.parent_phone || '—'} | थांबा: {s.pickup_stop || '—'}</p><p>मासिक फी: ₹{Number(s.monthly_fee || 0).toLocaleString('en-IN')}</p><form onSubmit={e => { e.preventDefault(); updateStudentMonthlyFee(s.id, e.currentTarget.elements.monthly_fee.value); }}><input name="monthly_fee" type="number" min="0" step="0.01" defaultValue={s.monthly_fee || 0} placeholder="मासिक फी (₹)" required /><button type="submit">मासिक फी अपडेट करा</button></form>{s.active && <form onSubmit={e => { e.preventDefault(); setParentPinForStudent(s); }}><input type="password" inputMode="numeric" maxLength="6" placeholder="पालकांचा ६ अंकी PIN" value={pinInputs[s.id] || ''} onChange={e => setPinInputs(current => ({...current,[s.id]:e.target.value.replace(/\D/g,'').slice(0,6)}))} required /><button type="submit">PIN सेट / बदल करा</button></form>}<p>प्रवेश स्थिती: {s.active ? 'प्रवेश सुरू' : 'प्रवेश रद्द'}</p>{s.active && <button type="button" className="stop" onClick={() => cancelStudent(s.id)}>प्रवेश रद्द करा</button>} <button type="button" onClick={() => deleteStudent(s.id)}>नोंद कायमची पुसून टाका</button></article>)}
+        {students.map(s => <article key={s.id}><b>{s.full_name}</b><p>इयत्ता: {s.class_name || '—'} | बस: {buses.find(b => b.id === s.bus_id)?.bus_name || 'नेमणूक केलेली नाही'}</p><p>पालक: {s.parent_name || '—'} | मोबाईल: {s.parent_phone || '—'} | थांबा: {s.pickup_stop || '—'}</p><p>मासिक फी: ₹{Number(s.monthly_fee || 0).toLocaleString('en-IN')}</p><details><summary>📍 Pickup / Drop GPS ठिकाण सेट करा</summary><form onSubmit={e => { e.preventDefault(); updateStudentStopCoordinates(s.id, e.currentTarget); }}><label>Pickup Latitude</label><input name="pickup_latitude" type="number" step="any" defaultValue={s.pickup_latitude ?? ''} placeholder="उदा. 19.123456" /><label>Pickup Longitude</label><input name="pickup_longitude" type="number" step="any" defaultValue={s.pickup_longitude ?? ''} placeholder="उदा. 74.123456" /><label>Drop Latitude</label><input name="drop_latitude" type="number" step="any" defaultValue={s.drop_latitude ?? ''} placeholder="उदा. 19.123456" /><label>Drop Longitude</label><input name="drop_longitude" type="number" step="any" defaultValue={s.drop_longitude ?? ''} placeholder="उदा. 74.123456" /><button type="submit">GPS ठिकाण जतन करा</button></form></details><form onSubmit={e => { e.preventDefault(); updateStudentMonthlyFee(s.id, e.currentTarget.elements.monthly_fee.value); }}><input name="monthly_fee" type="number" min="0" step="0.01" defaultValue={s.monthly_fee || 0} placeholder="मासिक फी (₹)" required /><button type="submit">मासिक फी अपडेट करा</button></form>{s.active && <form onSubmit={e => { e.preventDefault(); setParentPinForStudent(s); }}><input type="password" inputMode="numeric" maxLength="6" placeholder="पालकांचा ६ अंकी PIN" value={pinInputs[s.id] || ''} onChange={e => setPinInputs(current => ({...current,[s.id]:e.target.value.replace(/\D/g,'').slice(0,6)}))} required /><button type="submit">PIN सेट / बदल करा</button></form>}<p>प्रवेश स्थिती: {s.active ? 'प्रवेश सुरू' : 'प्रवेश रद्द'}</p>{s.active && <button type="button" className="stop" onClick={() => cancelStudent(s.id)}>प्रवेश रद्द करा</button>} <button type="button" onClick={() => deleteStudent(s.id)}>नोंद कायमची पुसून टाका</button></article>)}
       </section>
     </>}
 
