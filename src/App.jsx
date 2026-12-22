@@ -4,6 +4,7 @@ import { supabase } from './supabase';
 export default function App() {
   const [language, setLanguage] = useState(() => localStorage.getItem('7star-language') || 'en');
   const [session, setSession] = useState(null);
+  const [sessionLoading, setSessionLoading] = useState(true);
   const [profile, setProfile] = useState(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -105,9 +106,21 @@ export default function App() {
   }, [language]);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data } = supabase.auth.onAuthStateChange((_, nextSession) => setSession(nextSession));
-    return () => data.subscription.unsubscribe();
+    let mounted = true;
+    const { data } = supabase.auth.onAuthStateChange((_, nextSession) => {
+      if (!mounted) return;
+      setSession(nextSession);
+      setSessionLoading(false);
+    });
+    supabase.auth.getSession().then(({ data: sessionData, error: sessionError }) => {
+      if (!mounted) return;
+      if (!sessionError) setSession(sessionData.session);
+      setSessionLoading(false);
+    });
+    return () => {
+      mounted = false;
+      data.subscription.unsubscribe();
+    };
   }, []);
 
   useEffect(() => {
@@ -422,6 +435,8 @@ export default function App() {
     setStudentForm({ full_name: '', class_name: '', bus_id: '', parent_name: '', parent_phone: '', pickup_stop: '' });
     setNotice('विद्यार्थी यशस्वीपणे जोडला.'); await loadAdminData();
   }
+
+  if (sessionLoading) return <div className="login"><h1>⭐ ७ स्टार प्रीस्कूल बस</h1><p>तुमचे लॉगिन तपासत आहोत...</p></div>;
 
   if (!session) return <div className="login">
     <div className="language-picker"><label>Language / भाषा</label><select value={language} onChange={e => setLanguage(e.target.value)}><option value="en">English</option><option value="mr">मराठी</option></select></div><h1>⭐ ७ स्टार प्रीस्कूल बस</h1><h2>शाळेची बस व्यवस्थापन प्रणाली</h2>
