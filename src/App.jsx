@@ -160,6 +160,12 @@ export default function App() {
   }, [session]);
 
   useEffect(() => {
+    if (profile?.role !== 'driver' || !session?.user?.id) return;
+    const refreshId = window.setInterval(() => { loadDriverData(); }, 15000);
+    return () => window.clearInterval(refreshId);
+  }, [profile?.role, session?.user?.id]);
+
+  useEffect(() => {
     if (profile?.role !== 'driver' || !trip || !bus) return;
     if (!navigator.geolocation) {
       setGpsMessage('या डिव्हाइसमध्ये GPS उपलब्ध नाही.');
