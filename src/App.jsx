@@ -35,6 +35,9 @@ export default function App() {
   const [parentAbsences, setParentAbsences] = useState([]);
   const [driverAbsences, setDriverAbsences] = useState([]);
   const [adminAbsences, setAdminAbsences] = useState([]);
+  const [schoolNotices, setSchoolNotices] = useState([]);
+  const [noticeForm, setNoticeForm] = useState({ notice_type: 'bus_delay', title: '', message: '', delay_minutes: '20', target_type: 'all', target_bus_id: '', target_route_id: '', expires_hours: '24' });
+  const [noticeBusy, setNoticeBusy] = useState(false);
   const [absenceDate, setAbsenceDate] = useState(new Date().toLocaleDateString('en-CA'));
   const [absenceReason, setAbsenceReason] = useState('');
   const [absenceStudentId, setAbsenceStudentId] = useState('');
@@ -353,7 +356,7 @@ export default function App() {
   }
 
   async function loadAdminData() {
-    const [b, r, s, d, fr, fp, at, abs] = await Promise.all([
+    const [b, r, s, d, fr, fp, at, abs, ns] = await Promise.all([
       supabase.from('sb_buses').select('*').order('created_at', { ascending: false }),
       supabase.from('sb_routes').select('*').order('created_at', { ascending: false }),
       supabase.from('sb_students').select('*').order('created_at', { ascending: false }),
@@ -361,7 +364,8 @@ export default function App() {
       supabase.from('sb_fee_records').select('*').order('created_at', { ascending: false }),
       supabase.from('sb_fee_payments').select('*').order('payment_date', { ascending: false }),
       supabase.from('sb_attendance').select('*').order('created_at', { ascending: false }).limit(100),
-      supabase.from('sb_student_absences').select('*').gte('absence_date', new Date().toLocaleDateString('en-CA')).order('absence_date').limit(100)
+      supabase.from('sb_student_absences').select('*').gte('absence_date', new Date().toLocaleDateString('en-CA')).order('absence_date').limit(100),
+      supabase.from('sb_school_notices').select('*').order('created_at', { ascending: false }).limit(100)
     ]);
     // Keep each successfully loaded section visible even if an unrelated table fails.
     if (!b.error) setBuses(b.data || []);
@@ -377,7 +381,8 @@ export default function App() {
       setAttendanceRecords((at.data || []).map(x => ({...x, trip_direction: directionByTrip.get(x.trip_id) || null})));
     }
     if (!abs.error) setAdminAbsences(abs.data || []);
-    const failed = [b,r,s,d,fr,fp,at,abs].filter(x => x.error).map(x => x.error.message);
+    if (!ns.error) setSchoolNotices(ns.data || []);
+    const failed = [b,r,s,d,fr,fp,at,abs,ns].filter(x => x.error).map(x => x.error.message);
     if (failed.length) setError('काही माहिती लोड झाली नाही: ' + [...new Set(failed)].join(' | '));
     else setError('');
   }
@@ -387,13 +392,15 @@ export default function App() {
       .eq('driver_user_id', session.user.id).maybeSingle();
     if (be) return setError(be.message);
     setBus(b);
-    if (!b) { setRoute(null); setBusRoutes([]); setStudents([]); setDriverAbsences([]); setTrip(null); return; }
+    if (!b) { setRoute(null); setBusRoutes([]); setStudents([]); setDriverAbsences([]); setTrip(null); setSchoolNotices([]); return; }
     const [r, s, t] = await Promise.all([
       supabase.from('sb_routes').select('*').eq('bus_id', b.id),
       supabase.from('sb_students').select('*').eq('bus_id', b.id).eq('active', true),
       supabase.from('sb_trips').select('*').eq('bus_id', b.id)
         .eq('driver_user_id', session.user.id).is('ended_at', null).limit(1)
     ]);
+    const { data: notices, error: noticeError } = await supabase.from('sb_school_notices').select('*').eq('is_active', true).order('created_at', { ascending: false }).limit(50);
+    if (!noticeError) setSchoolNotices(notices || []);
     const problem = r.error || s.error || t.error;
     if (problem) return setError(problem.message);
     const today = new Date().toLocaleDateString('en-CA');
@@ -418,11 +425,17 @@ export default function App() {
     if (studentError) return setError(studentError.message);
     setParentStudents(ownStudents || []);
     const ids = (ownStudents || []).map(s => s.id);
+    const busIds = [...new Set((ownStudents || []).map(s => s.bus_id).filter(Boolean))];
+    const [noticeResult, parentRoutesResult] = await Promise.all([
+      supabase.from('sb_school_notices').select('*').eq('is_active', true).order('created_at', { ascending: false }).limit(50),
+      busIds.length ? supabase.from('sb_routes').select('*').in('bus_id', busIds) : Promise.resolve({data:[],error:null})
+    ]);
+    if (!noticeResult.error) setSchoolNotices(noticeResult.data || []);
+    if (!parentRoutesResult.error) setRoutes(parentRoutesResult.data || []);
     if (!ids.length) { setFeeRecords([]); setFeePayments([]); setAttendanceRecords([]); setBuses([]); setParentAbsences([]); return; }
     const { data: absences, error: absenceError } = await supabase.from('sb_student_absences').select('*').in('student_id', ids).order('absence_date', { ascending: false }).limit(60);
     if (absenceError) return setError(absenceError.message);
     setParentAbsences(absences || []);
-    const busIds = [...new Set((ownStudents || []).map(s => s.bus_id).filter(Boolean))];
     const [busResult, attendanceResult] = await Promise.all([
       busIds.length ? supabase.from('sb_buses').select('*').in('id', busIds) : Promise.resolve({data:[],error:null}),
       supabase.from('sb_attendance').select('*').in('student_id', ids).order('attendance_date', {ascending:false}).limit(100)
@@ -585,6 +598,37 @@ export default function App() {
     if (pinError) return setError(pinError.message);
     setPinInputs(current => ({ ...current, [student.id]: '' }));
     setNotice(student.full_name + ' यांच्या पालकांचा PIN सेट झाला.');
+  }
+
+  async function publishSchoolNotice(e) {
+    e.preventDefault();
+    if (noticeBusy) return;
+    const title = noticeForm.title.trim();
+    if (!title) return setError('कृपया सूचनेचे शीर्षक लिहा.');
+    if (noticeForm.target_type === 'bus' && !noticeForm.target_bus_id) return setError('कृपया बस निवडा.');
+    if (noticeForm.target_type === 'route' && !noticeForm.target_route_id) return setError('कृपया मार्ग निवडा.');
+    setNoticeBusy(true); setError(''); setNotice('');
+    const expiresAt = noticeForm.expires_hours === '0' ? null : new Date(Date.now() + Number(noticeForm.expires_hours) * 3600000).toISOString();
+    const { error: saveError } = await supabase.from('sb_school_notices').insert({
+      notice_type: noticeForm.notice_type, title, message: noticeForm.message.trim(),
+      delay_minutes: noticeForm.notice_type === 'bus_delay' ? Number(noticeForm.delay_minutes || 0) || null : null,
+      target_type: noticeForm.target_type,
+      target_bus_id: noticeForm.target_type === 'bus' ? noticeForm.target_bus_id : null,
+      target_route_id: noticeForm.target_type === 'route' ? noticeForm.target_route_id : null,
+      expires_at: expiresAt, created_by: session.user.id
+    });
+    setNoticeBusy(false);
+    if (saveError) return setError('सूचना जतन झाली नाही: ' + saveError.message);
+    setNotice('सूचना ॲपमध्ये पालकांना दाखवण्यासाठी प्रकाशित झाली. Push सूचना पाठवण्याची चाचणी अजून बाकी आहे.');
+    setNoticeForm({ notice_type: 'bus_delay', title: '', message: '', delay_minutes: '20', target_type: 'all', target_bus_id: '', target_route_id: '', expires_hours: '24' });
+    await loadAdminData();
+  }
+
+  async function deactivateSchoolNotice(id) {
+    const { error: updateError } = await supabase.from('sb_school_notices').update({ is_active: false }).eq('id', id);
+    if (updateError) return setError(updateError.message);
+    setSchoolNotices(current => current.map(item => item.id === id ? {...item,is_active:false} : item));
+    setNotice('सूचना बंद केली.');
   }
 
   async function saveStudentAbsence(e) {
@@ -846,7 +890,7 @@ export default function App() {
     {error && <p className="error">{error}</p>}
     {notice && <p className="success">{notice}</p>}
 
-    {profile?.role === 'driver' && <>
+    {profile?.role === 'driver' && <>{schoolNotices.filter(n => n.is_active && (!n.expires_at || new Date(n.expires_at) > new Date()) && (n.target_type === 'all' || (n.target_type === 'bus' && n.target_bus_id === bus?.id) || (n.target_type === 'route' && busRoutes.some(r => r.id === n.target_route_id)))).length > 0 && <section><h2>📢 शाळा व बस सूचना</h2>{schoolNotices.filter(n => n.is_active && (!n.expires_at || new Date(n.expires_at) > new Date()) && (n.target_type === 'all' || (n.target_type === 'bus' && n.target_bus_id === bus?.id) || (n.target_type === 'route' && busRoutes.some(r => r.id === n.target_route_id)))).map(n => <article key={n.id}><b>{n.title}</b><p>{n.message}</p></article>)}</section>}<>
       <section><h2>🔔 ड्रायव्हर Push Notification</h2>
         <p>पालकांनी विद्यार्थी आज बसने येणार नसल्याची सूचना दिल्यावर या फोनवर लगेच संदेश मिळेल.</p>
         <button type="button" onClick={enablePushNotifications}>{pushEnabled ? 'Push Notification पुन्हा सुरू करा' : 'या फोनवर Push Notification सुरू करा'}</button>
@@ -887,6 +931,26 @@ export default function App() {
     </>}
 
     {profile?.role === 'admin' && <>
+      <section><h2>📢 शाळा व बस सूचना</h2>
+        <p>सुट्टी, बस बंद, बस खराब किंवा उशीर याबाबत पालकांना ॲपमध्ये सूचना द्या.</p>
+        <form onSubmit={publishSchoolNotice}>
+          <label>सूचनेचा प्रकार</label>
+          <select value={noticeForm.notice_type} onChange={e => setNoticeForm({...noticeForm,notice_type:e.target.value})}>
+            <option value="school_holiday">आज शाळेला सुट्टी</option><option value="bus_cancelled">आज बस येणार नाही</option><option value="bus_breakdown">बस खराब झाली आहे</option><option value="bus_delay">बस येण्यास उशीर</option><option value="regular_service">बस सेवा पुन्हा नियमित सुरू</option>
+          </select>
+          <input placeholder="सूचनेचे शीर्षक" value={noticeForm.title} onChange={e => setNoticeForm({...noticeForm,title:e.target.value})} required />
+          <textarea placeholder="अधिक माहिती / कारण" value={noticeForm.message} onChange={e => setNoticeForm({...noticeForm,message:e.target.value})} rows="3" />
+          {noticeForm.notice_type === 'bus_delay' && <><label>अंदाजे उशीर (मिनिटे)</label><input type="number" min="1" max="1440" value={noticeForm.delay_minutes} onChange={e => setNoticeForm({...noticeForm,delay_minutes:e.target.value})} /></>}
+          <label>सूचना कोणाला पाठवायची?</label>
+          <select value={noticeForm.target_type} onChange={e => setNoticeForm({...noticeForm,target_type:e.target.value,target_bus_id:'',target_route_id:''})}><option value="all">सर्व पालकांना</option><option value="bus">विशिष्ट बसच्या पालकांना</option><option value="route">विशिष्ट रूटच्या पालकांना</option></select>
+          {noticeForm.target_type === 'bus' && <select value={noticeForm.target_bus_id} onChange={e => setNoticeForm({...noticeForm,target_bus_id:e.target.value})} required><option value="">बस निवडा</option>{buses.map(b => <option key={b.id} value={b.id}>{b.bus_name}</option>)}</select>}
+          {noticeForm.target_type === 'route' && <select value={noticeForm.target_route_id} onChange={e => setNoticeForm({...noticeForm,target_route_id:e.target.value})} required><option value="">रूट निवडा</option>{routes.map(r => <option key={r.id} value={r.id}>{r.route_name} — {r.direction === 'from_school' ? 'दुपार' : 'सकाळ'}</option>)}</select>}
+          <label>सूचना किती वेळ दिसावी?</label><select value={noticeForm.expires_hours} onChange={e => setNoticeForm({...noticeForm,expires_hours:e.target.value})}><option value="12">१२ तास</option><option value="24">२४ तास</option><option value="48">२ दिवस</option><option value="168">७ दिवस</option><option value="0">मी बंद करेपर्यंत</option></select>
+          <button type="submit" disabled={noticeBusy}>{noticeBusy ? 'प्रकाशित करत आहे...' : '📢 पालकांना सूचना प्रकाशित करा'}</button>
+        </form>
+        <h3>प्रकाशित सूचना</h3>
+        {schoolNotices.length ? schoolNotices.map(n => <article key={n.id}><b>{n.title}</b><p>{n.message || '—'}</p><p>प्रकार: {n.notice_type} | {n.target_type === 'all' ? 'सर्व' : n.target_type === 'bus' ? (buses.find(b => b.id === n.target_bus_id)?.bus_name || 'विशिष्ट बस') : (routes.find(r => r.id === n.target_route_id)?.route_name || 'विशिष्ट रूट')}</p>{n.is_active && <button type="button" className="stop" onClick={() => deactivateSchoolNotice(n.id)}>सूचना बंद करा</button>}</article>) : <p>अजून कोणतीही सूचना नाही.</p>}
+      </section>
       <section><h2>🔔 पालक Push Notification सेटिंग</h2>
         <p>सुरक्षित VAPID Keys सर्व्हरवर तयार होतील आणि Private Key Supabase Vault मध्येच राहील.</p>
         <button type="button" onClick={setupPushNotifications} disabled={pushSetupBusy}>{pushSetupBusy ? 'सेटअप सुरू आहे...' : 'Push Notification सर्व्हर सेटअप करा'}</button>
@@ -1004,7 +1068,7 @@ export default function App() {
         <button type="button" onClick={() => setArrivalAlerts(current => current.filter(item => item.id !== alert.id))}>ठीक आहे</button>
       </article>)}
     </section>}
-    {profile?.role === 'parent' && <><section><h2>👨‍👩‍👧 पालक विभाग</h2><p>आपले स्वागत आहे, {profile.full_name}</p></section>
+    {profile?.role === 'parent' && <>{schoolNotices.filter(n => n.is_active && (!n.expires_at || new Date(n.expires_at) > new Date()) && (n.target_type === 'all' || (n.target_type === 'bus' && parentStudents.some(s => s.bus_id === n.target_bus_id)) || (n.target_type === 'route' && routes.some(r => r.id === n.target_route_id && parentStudents.some(s => s.bus_id === r.bus_id))))).length > 0 && <section style={{border:'2px solid #f59e0b',background:'#fffbeb'}}><h2>📢 शाळा व बस सूचना</h2>{schoolNotices.filter(n => n.is_active && (!n.expires_at || new Date(n.expires_at) > new Date()) && (n.target_type === 'all' || (n.target_type === 'bus' && parentStudents.some(s => s.bus_id === n.target_bus_id)) || (n.target_type === 'route' && routes.some(r => r.id === n.target_route_id && parentStudents.some(s => s.bus_id === r.bus_id))))).map(n => <article key={n.id}><b>{n.title}</b>{n.notice_type === 'bus_delay' && n.delay_minutes && <p>अंदाजे उशीर: {n.delay_minutes} मिनिटे</p>}<p>{n.message}</p><small>{new Date(n.created_at).toLocaleString('mr-IN')}</small></article>)}</section>}<section><h2>👨‍👩‍👧 पालक विभाग</h2><p>आपले स्वागत आहे, {profile.full_name}</p></section>
       <section><h2>🔔 फोनवर Push Notification</h2>
         <button type="button" onClick={enablePushNotifications}>{pushEnabled ? 'Push Notification पुन्हा सुरू करा' : 'या फोनवर Push Notification सुरू करा'}</button>
         <p>हे एकदाच करा. त्यानंतर बस थांब्यापासून अंदाजे ५ मिनिटांवर आली की सूचना मिळू शकते. फोनमध्ये Internet आणि Browser Notifications सुरू ठेवा.</p>
