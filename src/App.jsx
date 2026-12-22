@@ -117,6 +117,22 @@ export default function App() {
     setNotice('मार्ग यशस्वीपणे जोडला.'); await loadAdminData();
   }
 
+  async function cancelStudent(id) {
+    if (!window.confirm('या विद्यार्थ्याचे प्रवेश रद्द करायचे आहेत का? नोंद जतन राहील.')) return;
+    setError(''); setNotice('');
+    const { error: updateError } = await supabase.from('sb_students').update({ active: false }).eq('id', id);
+    if (updateError) return setError(updateError.message);
+    setNotice('प्रवेश रद्द केला. नोंद जतन केली आहे.'); await loadAdminData();
+  }
+
+  async function deleteStudent(id) {
+    if (!window.confirm('ही विद्यार्थी नोंद कायमची हटवायची आहे का? ही कृती पूर्ववत करता येणार नाही.')) return;
+    setError(''); setNotice('');
+    const { error: deleteError } = await supabase.from('sb_students').delete().eq('id', id);
+    if (deleteError) return setError(deleteError.message);
+    setNotice('विद्यार्थी नोंद हटवली.'); await loadAdminData();
+  }
+
   async function addStudent(e) {
     e.preventDefault(); setError(''); setNotice('');
     const fullName = studentForm.full_name.trim();
@@ -125,7 +141,7 @@ export default function App() {
     if (!studentForm.bus_id) return setError('कृपया विद्यार्थ्यासाठी बस निवडा.');
     const { data: duplicate, error: checkError } = await supabase.from('sb_students')
       .select('id').eq('full_name', fullName).eq('class_name', className)
-      .eq('parent_phone', parentPhone).limit(1);
+      .eq('parent_phone', parentPhone).eq('active', true).limit(1);
     if (checkError) return setError(checkError.message);
     if (duplicate?.length) return setError('हीच विद्यार्थी नोंद आधीपासून उपलब्ध आहे. डुप्लिकेट नोंद जोडली जाणार नाही.');
     const { error: saveError } = await supabase.from('sb_students').insert({
@@ -219,7 +235,7 @@ export default function App() {
           <input placeholder="पिकअप थांबा" value={studentForm.pickup_stop} onChange={e => setStudentForm({...studentForm,pickup_stop:e.target.value})} />
           <button type="submit">+ विद्यार्थी जोडा</button>
         </form>
-        {students.map(s => <article key={s.id}><b>{s.full_name}</b><p>वर्ग: {s.class_name || '—'} | बस: {buses.find(b => b.id === s.bus_id)?.bus_name || 'नियुक्त नाही'}</p><p>पालक: {s.parent_name || '—'} | फोन: {s.parent_phone || '—'} | थांबा: {s.pickup_stop || '—'}</p></article>)}
+        {students.map(s => <article key={s.id}><b>{s.full_name}</b><p>वर्ग: {s.class_name || '—'} | बस: {buses.find(b => b.id === s.bus_id)?.bus_name || 'नियुक्त नाही'}</p><p>पालक: {s.parent_name || '—'} | फोन: {s.parent_phone || '—'} | थांबा: {s.pickup_stop || '—'}</p><p>स्थिती: {s.active ? 'चालू प्रवेश' : 'प्रवेश रद्द'}</p>{s.active && <button type="button" className="stop" onClick={() => cancelStudent(s.id)}>प्रवेश रद्द करा</button>} <button type="button" onClick={() => deleteStudent(s.id)}>नोंद कायमची हटवा</button></article>)}
       </section>
     </>}
 
