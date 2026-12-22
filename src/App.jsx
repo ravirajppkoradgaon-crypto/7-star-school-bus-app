@@ -641,7 +641,7 @@ export default function App() {
         </article>)}
       </section>
       <section><h2>💰 माझ्या पाल्याची फी</h2>
-        {parentStudents.map(s => <article key={s.id}><b>{s.full_name}</b><p>वर्ग: {s.class_name || '—'}</p>
+        {parentStudents.map(s => <article key={s.id}><b>{s.full_name}</b><p>वर्ग: {s.class_name || '—'}</p><p>ठरलेली मासिक फी: ₹{Number(s.monthly_fee || 0).toLocaleString('en-IN')}</p>
           {feeRecords.filter(f => f.student_id === s.id).map(f => <div key={f.id}><p>महिना: {f.academic_year}</p>
             <p>एकूण फी: ₹{Number(f.total_fee).toLocaleString('en-IN')} | जमा: ₹{paidForFee(f.id).toLocaleString('en-IN')} | बाकी: <b>₹{balanceForFee(f).toLocaleString('en-IN')}</b></p>
             <p>अंतिम तारीख: {f.due_date || '—'}</p>
