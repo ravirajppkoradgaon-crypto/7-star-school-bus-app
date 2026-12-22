@@ -14,6 +14,8 @@ export default function App() {
   const [pinInputs, setPinInputs] = useState({});
   const [bus, setBus] = useState(null);
   const [route, setRoute] = useState(null);
+  const [busRoutes, setBusRoutes] = useState([]);
+  const [routeDirection, setRouteDirection] = useState('to_school');
   const [students, setStudents] = useState([]);
   const [trip, setTrip] = useState(null);
   const [buses, setBuses] = useState([]);
@@ -32,7 +34,7 @@ export default function App() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busForm, setBusForm] = useState({ bus_name: '', registration_no: '', driver_user_id: '', capacity: '10' });
-  const [routeForm, setRouteForm] = useState({ route_name: '', details: '', bus_id: '', stops: '' });
+  const [routeForm, setRouteForm] = useState({ route_name: '', details: '', bus_id: '', direction: 'to_school', stops: '' });
   const [studentForm, setStudentForm] = useState({ full_name: '', class_name: '', bus_id: '', parent_name: '', parent_phone: '', parent_pin: '', pickup_stop: '', monthly_fee: '' });
 
 
@@ -41,7 +43,7 @@ export default function App() {
     const dictionary = [
       ['शाळेची बस व्यवस्थापन प्रणाली','School Bus Management System'],['पालक लॉगिन — मोबाईल नंबर + PIN','Parent Login — Mobile Number + PIN'],['६ अंकी PIN','6-digit PIN'],['PIN सेट करा','Set PIN'],['पालकांचा PIN (६ अंकी)','Parent PIN (6 digits)'],['PIN तयार करा','Create PIN'],['मोबाईल नंबर किंवा PIN चुकीचा आहे.','Incorrect mobile number or PIN.'],
       ['ई-मेल पत्ता','Email address'],['गुप्तशब्द','Password'],['प्रवेश करा','Log in'],['बाहेर पडा','Log out'],
-      ['माझी बस','My Bus'],['माझा मार्ग','My Route'],['बसची नेमणूक झालेली नाही','No bus assigned'],
+      ['माझी बस','My Bus'],['माझा मार्ग','My Route'],['बसची नेमणूक झालेली नाही','No bus assigned'],['शाळेत जाताना','To School'],['शाळेतून येताना','From School'],['फेरीची दिशा निवडा','Select trip direction'],['या दिशेचा मार्ग उपलब्ध नाही','No route configured for this direction'], 
       ['बस क्रमांक:','Bus number:'],['मार्गाची माहिती उपलब्ध नाही','Route information unavailable'],
       ['विद्यार्थी','Students'],['इयत्ता:','Class:'],['थांबा:','Pickup stop:'],
       ['बस फेरी व्यवस्थापन','Trip Management'],['बस फेरी समाप्त करा','End Trip'],['बस फेरी सुरू करा','Start Trip'],
@@ -221,7 +223,7 @@ export default function App() {
       .eq('driver_user_id', session.user.id).maybeSingle();
     if (be) return setError(be.message);
     setBus(b);
-    if (!b) { setRoute(null); setStudents([]); setTrip(null); return; }
+    if (!b) { setRoute(null); setBusRoutes([]); setStudents([]); setTrip(null); return; }
     const [r, s, t] = await Promise.all([
       supabase.from('sb_routes').select('*').eq('bus_id', b.id),
       supabase.from('sb_students').select('*').eq('bus_id', b.id).eq('active', true),
@@ -230,7 +232,7 @@ export default function App() {
     ]);
     const problem = r.error || s.error || t.error;
     if (problem) return setError(problem.message);
-    setRoute(r.data?.[0] || null); setStudents(s.data || []); setTrip(t.data?.[0] || null);
+    setBusRoutes(r.data || []); setRoute((r.data || []).find(x => x.direction === (t.data?.[0]?.direction || 'to_school')) || null); setRouteDirection(t.data?.[0]?.direction || 'to_school'); setStudents(s.data || []); setTrip(t.data?.[0] || null);
     if (t.data?.[0]) {
       const today = new Date().toLocaleDateString('en-CA');
       const { data: marks, error: markError } = await supabase.from('sb_attendance').select('*').eq('trip_id', t.data[0].id).eq('attendance_date', today);
@@ -386,11 +388,13 @@ export default function App() {
   }
 
   async function startTrip() {
+    const selectedRoute = busRoutes.find(r => r.direction === routeDirection);
+    if (!selectedRoute) return setError('या दिशेसाठी आधी मार्ग सेट करा.');
     const { data, error: tripError } = await supabase.from('sb_trips').insert({
-      bus_id: bus.id, driver_user_id: session.user.id,
-      started_at: new Date().toISOString(), status: 'started'
+      bus_id: bus.id, driver_user_id: session.user.id, route_id: selectedRoute.id,
+      direction: routeDirection, started_at: new Date().toISOString(), status: 'started'
     }).select().single();
-    if (tripError) setError(tripError.message); else setTrip(data);
+    if (tripError) setError(tripError.message); else { setTrip(data); setRoute(selectedRoute); }
   }
 
   async function markAttendance(student, status) {
@@ -441,10 +445,10 @@ export default function App() {
     const stops = routeForm.stops.split(',').map(x => x.trim()).filter(Boolean);
     const { error: saveError } = await supabase.from('sb_routes').insert({
       route_name: routeForm.route_name.trim(), details: routeForm.details.trim(),
-      bus_id: routeForm.bus_id || null, stops
+      bus_id: routeForm.bus_id || null, direction: routeForm.direction, stops
     });
-    if (saveError) return setError(saveError.message);
-    setRouteForm({ route_name: '', details: '', bus_id: '', stops: '' });
+    if (saveError) return setError(saveError.code === '23505' ? 'या बससाठी या दिशेचा मार्ग आधीच आहे. विद्यमान मार्ग तपासा.' : saveError.message);
+    setRouteForm({ route_name: '', details: '', bus_id: '', direction: 'to_school', stops: '' });
     setNotice('मार्ग यशस्वीपणे जोडला.'); await loadAdminData();
   }
 
@@ -532,18 +536,17 @@ export default function App() {
     {profile?.role === 'driver' && <>
       <section><h2>🚌 माझी बस</h2><h3>{bus?.bus_name || 'बसची नेमणूक झालेली नाही'}</h3>
         <p>बस क्रमांक: {bus?.registration_no || '—'}</p></section>
-      <section><h2>🗺️ माझा मार्ग</h2><h3>{route?.route_name || 'मार्गाची माहिती उपलब्ध नाही'}</h3>
-        <p>{route?.details || ''}</p>
-        {Array.isArray(route?.stops) && route.stops.map((stop, i) =>
-          <p key={i}>📍 {typeof stop === 'string' ? stop : stop.name || stop.stop}</p>)}
+      <section><h2>🗺️ माझे दोन्ही मार्ग</h2>
+        <div className="header-actions"><button type="button" disabled={!!trip} onClick={() => { setRouteDirection('to_school'); setRoute(busRoutes.find(r => r.direction === 'to_school') || null); }}>शाळेत जाताना</button><button type="button" disabled={!!trip} onClick={() => { setRouteDirection('from_school'); setRoute(busRoutes.find(r => r.direction === 'from_school') || null); }}>शाळेतून येताना</button></div>
+        <h3>{route?.route_name || 'या दिशेचा मार्ग उपलब्ध नाही'}</h3><p>{route?.details || ''}</p>
+        {Array.isArray(route?.stops) && route.stops.map((stop, i) => <p key={i}>📍 {typeof stop === 'string' ? stop : stop.name || stop.stop}</p>)}
       </section>
       <section><h2>👧 विद्यार्थी ({students.length})</h2>
         {students.map(s => <article key={s.id}><b>{s.full_name}</b>
           <p>इयत्ता: {s.class_name}</p><p>थांबा: {s.pickup_stop || '—'}</p></article>)}
       </section>
       <section><h2>बस फेरी व्यवस्थापन</h2>
-        {trip ? <button className="stop" onClick={endTrip}>बस फेरी समाप्त करा</button>
-          : <button onClick={startTrip} disabled={!bus}>बस फेरी सुरू करा</button>}
+        {trip ? <><p><b>सध्या सुरू असलेली फेरी:</b> {trip.direction === 'from_school' ? 'शाळेतून येताना' : 'शाळेत जाताना'}</p><button className="stop" onClick={endTrip}>बस फेरी समाप्त करा</button></> : <><label>फेरीची दिशा निवडा</label><select value={routeDirection} onChange={e => { setRouteDirection(e.target.value); setRoute(busRoutes.find(r => r.direction === e.target.value) || null); }}><option value="to_school">शाळेत जाताना (सकाळ)</option><option value="from_school">शाळेतून घरी (दुपारी)</option></select><button onClick={startTrip} disabled={!bus || !busRoutes.some(r => r.direction === routeDirection)}>बस फेरी सुरू करा</button>{!busRoutes.some(r => r.direction === routeDirection) && <p>या दिशेचा मार्ग उपलब्ध नाही. प्रशासकाने मार्ग सेट करावा.</p>}</>}
         {trip && <p>📍 {gpsMessage || 'GPS सुरू होत आहे...'}</p>}
       </section>
       <section><h2>👧 विद्यार्थी उपस्थिती</h2>
@@ -629,10 +632,11 @@ export default function App() {
           <select value={routeForm.bus_id} onChange={e => setRouteForm({...routeForm,bus_id:e.target.value})}>
             <option value="">बस निवडा</option>{buses.map(b => <option key={b.id} value={b.id}>{b.bus_name} ({b.registration_no})</option>)}
           </select>
+          <label>मार्गाची दिशा</label><select value={routeForm.direction} onChange={e => setRouteForm({...routeForm,direction:e.target.value})}><option value="to_school">शाळेत जाताना (सकाळ)</option><option value="from_school">शाळेतून घरी (दुपारी)</option></select>
           <input placeholder="थांब्यांची नावे (स्वल्पविरामाने वेगळी लिहा)" value={routeForm.stops} onChange={e => setRouteForm({...routeForm,stops:e.target.value})} />
           <button type="submit">+ मार्ग समाविष्ट करा</button>
         </form>
-        {routes.map(r => <article key={r.id}><b>{r.route_name}</b><p>{r.details}</p><p>थांबे: {(r.stops || []).map(x => typeof x === 'string' ? x : x.name || x.stop).join(', ')}</p></article>)}
+        {routes.map(r => <article key={r.id}><b>{r.route_name}</b><p>{r.direction === 'from_school' ? 'शाळेतून घरी (दुपारी)' : 'शाळेत जाताना (सकाळ)'}</p><p>{r.details}</p><p>थांबे: {(r.stops || []).map(x => typeof x === 'string' ? x : x.name || x.stop).join(', ')}</p></article>)}
       </section>
 
       <section><h2>👧 विद्यार्थी नोंदणी व व्यवस्थापन</h2>
