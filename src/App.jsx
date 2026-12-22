@@ -98,7 +98,7 @@ export default function App() {
       ['शुल्काची नोंद अद्याप उपलब्ध नाही.','No fee record available yet.'],
       ['आपल्या खात्याशी विद्यार्थी जोडलेला नाही. कृपया शाळेशी संपर्क साधा.','No student is linked to your account. Please contact the school.'],
       ['वापरकर्त्याची माहिती उपलब्ध नाही.','User profile is unavailable.'],
-      ['विद्यार्थी उपस्थिती','Student Attendance'],['बस मध्ये चढला','Boarded the bus'],['बस मधून उतरला','Dropped off'],['अजून उपस्थिती नोंद नाही.','No attendance recorded yet.'],['फेरी सुरू केल्यानंतर उपस्थिती नोंदवता येईल.','Attendance can be marked after starting a trip.'],
+      ['ड्रायव्हर Push Notification','Driver Push Notifications'],['या फोनवर Push Notification सुरू करा','Enable Push Notifications on this phone'],['Push Notification पुन्हा सुरू करा','Enable Push Notifications again'],['पालकांनी विद्यार्थी आज बसने येणार नसल्याची सूचना दिल्यावर या फोनवर लगेच संदेश मिळेल.','Get an instant alert on this phone when a parent reports that a student will not ride the bus today.'],['विद्यार्थी उपस्थिती','Student Attendance'],['बस मध्ये चढला','Boarded the bus'],['बस मधून उतरला','Dropped off'],['अजून उपस्थिती नोंद नाही.','No attendance recorded yet.'],['फेरी सुरू केल्यानंतर उपस्थिती नोंदवता येईल.','Attendance can be marked after starting a trip.'],
       ['बसचे GPS लोकेशन','Bus GPS Location'],['GPS सुरू आहे — लोकेशन अपडेट होत आहे.','GPS is active — location is updating.'],['GPS परवानगी द्या आणि मोबाईलचे Location सुरू ठेवा.','Allow GPS permission and keep phone Location turned on.'],['तुमच्या बसचे Live लोकेशन','Your Bus Live Location'],['लोकेशन अजून उपलब्ध नाही. चालकाने फेरी सुरू केल्यावर दिसेल.','Location is not available yet. It will appear after the driver starts the trip.'],['नकाशावर पाहा','View on Map'],['बस जवळ येत आहे!','Bus is approaching!'],['बस थांब्यापासून सुमारे ','The bus is about '],[' मीटर अंतरावर आहे.',' meters from the stop.'],['कृपया तयार राहा. हा अंदाजे जवळ येण्याचा अलर्ट आहे.','Please get ready. This is an approximate arrival alert.'],['ठीक आहे','OK'],['शेवटचे अपडेट:','Last update:'],['या बसची फेरी सध्या सुरू नाही.','This bus is not currently on a trip.']
     ];
     const toEnglish = (value) => dictionary.reduce((text, pair) => text.split(pair[0]).join(pair[1]), value);
@@ -291,7 +291,7 @@ export default function App() {
     return () => { cancelled = true; };
   }, [profile?.role, parentStudents, latestLocations]);
 
-  async function enableParentNotifications() {
+  async function enablePushNotifications() {
     setError(''); setNotice('');
     if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
       return setError('या ब्राउझरमध्ये Push Notification उपलब्ध नाही. Android Chrome वापरा.');
@@ -583,13 +583,23 @@ export default function App() {
     if (!absenceStudentId) return setError('कृपया विद्यार्थी निवडा.');
     if (!absenceDate) return setError('कृपया तारीख निवडा.');
     setAbsenceBusy(true); setError(''); setNotice('');
+    const reasonText = absenceReason.trim();
     const { error: saveError } = await supabase.from('sb_student_absences').upsert({
       student_id: absenceStudentId, parent_user_id: session.user.id,
-      absence_date: absenceDate, reason: absenceReason.trim() || null, is_cancelled: false
+      absence_date: absenceDate, reason: reasonText || null, is_cancelled: false
     }, { onConflict: 'student_id,absence_date' });
     setAbsenceBusy(false);
     if (saveError) return setError(saveError.message);
-    setNotice('विद्यार्थी येणार नसल्याची सूचना शाळेला कळवली आहे.');
+    const { data: pushResult, error: pushError } = await supabase.functions.invoke('notify-student-absence', {
+      body: { student_id: absenceStudentId, absence_date: absenceDate, reason: reasonText }
+    });
+    if (pushError) {
+      setNotice('अनुपस्थितीची सूचना जतन झाली; पण ड्रायव्हरला Push पाठवता आली नाही. ड्रायव्हरने स्वतःच्या फोनवर Push सुरू करावे.');
+    } else if (Number(pushResult?.sent || 0) > 0) {
+      setNotice('अनुपस्थितीची सूचना जतन झाली आणि ड्रायव्हरला Push Notification पाठवली.');
+    } else {
+      setNotice('अनुपस्थितीची सूचना जतन झाली. ड्रायव्हरने स्वतःच्या फोनवर Push Notification सुरू करणे आवश्यक आहे.');
+    }
     setAbsenceReason('');
     await loadParentData();
   }
@@ -800,6 +810,10 @@ export default function App() {
     {notice && <p className="success">{notice}</p>}
 
     {profile?.role === 'driver' && <>
+      <section><h2>🔔 ड्रायव्हर Push Notification</h2>
+        <p>पालकांनी विद्यार्थी आज बसने येणार नसल्याची सूचना दिल्यावर या फोनवर लगेच संदेश मिळेल.</p>
+        <button type="button" onClick={enablePushNotifications}>{pushEnabled ? 'Push Notification पुन्हा सुरू करा' : 'या फोनवर Push Notification सुरू करा'}</button>
+      </section>
       <section><h2>🚌 माझी बस</h2><h3>{bus?.bus_name || 'बसची नेमणूक झालेली नाही'}</h3>
         <p>बस क्रमांक: {bus?.registration_no || '—'}</p></section>
       <section><h2>🗺️ माझे दोन्ही मार्ग</h2>
@@ -952,7 +966,7 @@ export default function App() {
     </section>}
     {profile?.role === 'parent' && <><section><h2>👨‍👩‍👧 पालक विभाग</h2><p>आपले स्वागत आहे, {profile.full_name}</p></section>
       <section><h2>🔔 फोनवर Push Notification</h2>
-        <button type="button" onClick={enableParentNotifications}>{pushEnabled ? 'Push Notification पुन्हा सुरू करा' : 'या फोनवर Push Notification सुरू करा'}</button>
+        <button type="button" onClick={enablePushNotifications}>{pushEnabled ? 'Push Notification पुन्हा सुरू करा' : 'या फोनवर Push Notification सुरू करा'}</button>
         <p>हे एकदाच करा. त्यानंतर बस थांब्यापासून अंदाजे ५ मिनिटांवर आली की सूचना मिळू शकते. फोनमध्ये Internet आणि Browser Notifications सुरू ठेवा.</p>
       </section>
       <section><h2>🚫 आज बसने येणार नाही</h2>
