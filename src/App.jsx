@@ -29,6 +29,7 @@ export default function App() {
   const [gpsMessage, setGpsMessage] = useState('');
   const gpsWatchId = useRef(null);
   const notifiedArrivalKeys = useRef(new Set());
+  const arrivalProgressRef = useRef(new Map());
   const [arrivalAlerts, setArrivalAlerts] = useState([]);
   const lastGpsSentAt = useRef(0);
   const [feeForm, setFeeForm] = useState({ student_id: '', academic_year: new Date().toISOString().slice(0,7), total_fee: '', due_date: '', notes: '' });
@@ -221,13 +222,28 @@ export default function App() {
         if (targetLat == null || targetLon == null) continue;
         const distance = distanceMeters(Number(location.latitude), Number(location.longitude), Number(targetLat), Number(targetLon));
         const key = [location.trip_id, student.id, tripInfo.direction].join(':');
-        if (distance <= 500 && !notifiedArrivalKeys.current.has(key)) {
+        const sampleTime = new Date(location.recorded_at).getTime();
+        const previous = arrivalProgressRef.current.get(key);
+        let etaMinutes = null;
+        if (previous && Number.isFinite(sampleTime) && sampleTime > previous.time) {
+          const elapsedSeconds = (sampleTime - previous.time) / 1000;
+          const closingSpeed = (previous.distance - distance) / elapsedSeconds;
+          // Only estimate ETA when the bus is demonstrably getting closer.
+          if (closingSpeed > 0.8) etaMinutes = distance / closingSpeed / 60;
+        }
+        if (Number.isFinite(sampleTime)) {
+          arrivalProgressRef.current.set(key, { distance, time: sampleTime });
+        }
+        const withinFiveMinutes = etaMinutes !== null && etaMinutes > 0 && etaMinutes <= 5;
+        const veryCloseFallback = distance <= 100;
+        if ((withinFiveMinutes || veryCloseFallback) && !notifiedArrivalKeys.current.has(key)) {
           notifiedArrivalKeys.current.add(key);
           freshAlerts.push({
             id: key,
             studentName: student.full_name,
             stopName: isReturn ? 'ड्रॉप ठिकाण' : (student.pickup_stop || 'पिकअप ठिकाण'),
             distance: Math.max(0, Math.round(distance)),
+            etaMinutes: withinFiveMinutes ? Math.max(1, Math.ceil(etaMinutes)) : null,
             direction: tripInfo.direction
           });
         }
@@ -236,7 +252,7 @@ export default function App() {
         setArrivalAlerts(current => [...freshAlerts, ...current].slice(0, 5));
         if ('Notification' in window && Notification.permission === 'granted') {
           freshAlerts.forEach(alert => new Notification('७ स्टार प्रीस्कूल बस', {
-            body: alert.studentName + ' — बस थांब्यापासून सुमारे ' + alert.distance + ' मीटर अंतरावर आहे.'
+            body: alert.studentName + (alert.etaMinutes ? ' — बस अंदाजे ' + alert.etaMinutes + ' मिनिटांत थांब्यावर येईल.' : ' — बस थांब्याजवळ आली आहे.')
           }));
         }
       }
@@ -791,7 +807,7 @@ export default function App() {
       {arrivalAlerts.map(alert => <article key={alert.id}>
         <b>{alert.studentName}</b>
         <p>बस {alert.stopName} पासून सुमारे {alert.distance} मीटर अंतरावर आहे.</p>
-        <p>कृपया तयार राहा. हा अंदाजे जवळ येण्याचा अलर्ट आहे.</p>
+        <p>{alert.etaMinutes ? 'बस अंदाजे ' + alert.etaMinutes + ' मिनिटांत पोहोचेल.' : 'बस थांब्याजवळ आली आहे.'} कृपया तयार राहा. हा GPS वेगावर आधारित अंदाज आहे.</p>
         <button type="button" onClick={() => setArrivalAlerts(current => current.filter(item => item.id !== alert.id))}>ठीक आहे</button>
       </article>)}
     </section>}
