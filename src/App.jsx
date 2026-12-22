@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { supabase } from './supabase';
 
 export default function App() {
@@ -18,6 +18,10 @@ export default function App() {
   const [feePayments, setFeePayments] = useState([]);
   const [parentStudents, setParentStudents] = useState([]);
   const [attendanceRecords, setAttendanceRecords] = useState([]);
+  const [latestLocations, setLatestLocations] = useState([]);
+  const [gpsMessage, setGpsMessage] = useState('');
+  const gpsWatchId = useRef(null);
+  const lastGpsSentAt = useRef(0);
   const [feeForm, setFeeForm] = useState({ student_id: '', academic_year: '२०२६-२७', total_fee: '', due_date: '', notes: '' });
   const [paymentForm, setPaymentForm] = useState({ fee_record_id: '', amount: '', payment_date: new Date().toISOString().slice(0,10), payment_mode: 'रोख', receipt_note: '' });
   const [error, setError] = useState('');
@@ -61,7 +65,8 @@ export default function App() {
       ['शुल्काची नोंद अद्याप उपलब्ध नाही.','No fee record available yet.'],
       ['आपल्या खात्याशी विद्यार्थी जोडलेला नाही. कृपया शाळेशी संपर्क साधा.','No student is linked to your account. Please contact the school.'],
       ['वापरकर्त्याची माहिती उपलब्ध नाही.','User profile is unavailable.'],
-      ['विद्यार्थी उपस्थिती','Student Attendance'],['बस मध्ये चढला','Boarded the bus'],['बस मधून उतरला','Dropped off'],['अजून उपस्थिती नोंद नाही.','No attendance recorded yet.'],['फेरी सुरू केल्यानंतर उपस्थिती नोंदवता येईल.','Attendance can be marked after starting a trip.']
+      ['विद्यार्थी उपस्थिती','Student Attendance'],['बस मध्ये चढला','Boarded the bus'],['बस मधून उतरला','Dropped off'],['अजून उपस्थिती नोंद नाही.','No attendance recorded yet.'],['फेरी सुरू केल्यानंतर उपस्थिती नोंदवता येईल.','Attendance can be marked after starting a trip.'],
+      ['बसचे GPS लोकेशन','Bus GPS Location'],['GPS सुरू आहे — लोकेशन अपडेट होत आहे.','GPS is active — location is updating.'],['GPS परवानगी द्या आणि मोबाईलचे Location सुरू ठेवा.','Allow GPS permission and keep phone Location turned on.'],['तुमच्या बसचे Live लोकेशन','Your Bus Live Location'],['लोकेशन अजून उपलब्ध नाही. चालकाने फेरी सुरू केल्यावर दिसेल.','Location is not available yet. It will appear after the driver starts the trip.'],['नकाशावर पाहा','View on Map'],['शेवटचे अपडेट:','Last update:'],['या बसची फेरी सध्या सुरू नाही.','This bus is not currently on a trip.']
     ];
     const toEnglish = (value) => dictionary.reduce((text, pair) => text.split(pair[0]).join(pair[1]), value);
     const toMarathi = (value) => dictionary.reduce((text, pair) => text.split(pair[1]).join(pair[0]), value);
@@ -108,6 +113,57 @@ export default function App() {
       setBuses([]); setRoutes([]); setDrivers([]);
     }
   }, [session]);
+
+  useEffect(() => {
+    if (profile?.role !== 'driver' || !trip || !bus) return;
+    if (!navigator.geolocation) {
+      setGpsMessage('या डिव्हाइसमध्ये GPS उपलब्ध नाही.');
+      return;
+    }
+    setGpsMessage('GPS परवानगी द्या आणि मोबाईलचे Location सुरू ठेवा.');
+    const watchId = navigator.geolocation.watchPosition(async (position) => {
+      if (Date.now() - lastGpsSentAt.current < 8000) return;
+      lastGpsSentAt.current = Date.now();
+      const { latitude, longitude } = position.coords;
+      const { error: locationError } = await supabase.from('sb_bus_locations').insert({
+        bus_id: bus.id, trip_id: trip.id, latitude, longitude,
+        recorded_at: new Date().toISOString()
+      });
+      if (locationError) setGpsMessage('GPS सेव्ह करताना त्रुटी: ' + locationError.message);
+      else setGpsMessage('GPS सुरू आहे — लोकेशन अपडेट होत आहे.');
+    }, (geoError) => {
+      setGpsMessage('GPS त्रुटी: ' + geoError.message + ' — Location परवानगी तपासा.');
+    }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+    gpsWatchId.current = watchId;
+    return () => {
+      navigator.geolocation.clearWatch(watchId);
+      gpsWatchId.current = null;
+    };
+  }, [profile?.role, trip?.id, bus?.id]);
+
+  useEffect(() => {
+    if (profile?.role !== 'parent' || !parentStudents.length) {
+      setLatestLocations([]);
+      return;
+    }
+    let active = true;
+    const refreshLocations = async () => {
+      const busIds = [...new Set(parentStudents.map(s => s.bus_id).filter(Boolean))];
+      if (!busIds.length) { if (active) setLatestLocations([]); return; }
+      const { data, error: locationError } = await supabase.from('sb_bus_locations')
+        .select('bus_id,trip_id,latitude,longitude,recorded_at')
+        .in('bus_id', busIds).order('recorded_at', { ascending: false }).limit(100);
+      if (locationError) { if (active) setError(locationError.message); return; }
+      const newest = [];
+      (data || []).forEach(location => {
+        if (!newest.some(item => item.bus_id === location.bus_id)) newest.push(location);
+      });
+      if (active) setLatestLocations(newest);
+    };
+    refreshLocations();
+    const timer = setInterval(refreshLocations, 10000);
+    return () => { active = false; clearInterval(timer); };
+  }, [profile?.role, parentStudents]);
 
   async function loadData() {
     setError('');
@@ -350,6 +406,7 @@ export default function App() {
       <section><h2>बस फेरी व्यवस्थापन</h2>
         {trip ? <button className="stop" onClick={endTrip}>बस फेरी समाप्त करा</button>
           : <button onClick={startTrip} disabled={!bus}>बस फेरी सुरू करा</button>}
+        {trip && <p>📍 {gpsMessage || 'GPS सुरू होत आहे...'}</p>}
       </section>
       <section><h2>👧 विद्यार्थी उपस्थिती</h2>
         {!trip && <p>फेरी सुरू केल्यानंतर उपस्थिती नोंदवता येईल.</p>}
@@ -457,6 +514,15 @@ export default function App() {
     </>}
 
     {profile?.role === 'parent' && <><section><h2>👨‍👩‍👧 पालक विभाग</h2><p>आपले स्वागत आहे, {profile.full_name}</p></section>
+      <section><h2>🚌 तुमच्या बसचे Live लोकेशन</h2>
+        {parentStudents.map(s => {
+          const location = latestLocations.find(item => item.bus_id === s.bus_id);
+          return <article key={s.id}><b>{s.full_name}</b><p>बस: {buses.find(b => b.id === s.bus_id)?.bus_name || 'नेमलेली बस'}</p>
+            {location ? <><p>शेवटचे अपडेट: {new Date(location.recorded_at).toLocaleString('mr-IN')}</p><p><a href={\x60https://www.google.com/maps?q=\x24{location.latitude},\x24{location.longitude}\x60} target="_blank" rel="noreferrer">📍 नकाशावर पाहा</a></p></> : <p>लोकेशन अजून उपलब्ध नाही. चालकाने फेरी सुरू केल्यावर दिसेल.</p>}
+          </article>;
+        })}
+        {!parentStudents.length && <p>आपल्या खात्याशी विद्यार्थी जोडलेला नाही. कृपया शाळेशी संपर्क साधा.</p>}
+      </section>
       <section><h2>💰 माझ्या पाल्याची फी</h2>
         {parentStudents.map(s => <article key={s.id}><b>{s.full_name}</b><p>वर्ग: {s.class_name || '—'}</p>
           {feeRecords.filter(f => f.student_id === s.id).map(f => <div key={f.id}><p>शैक्षणिक वर्ष: {f.academic_year}</p>
