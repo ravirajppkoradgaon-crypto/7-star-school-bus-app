@@ -125,10 +125,10 @@ export default function App() {
       if (Date.now() - lastGpsSentAt.current < 8000) return;
       lastGpsSentAt.current = Date.now();
       const { latitude, longitude } = position.coords;
-      const { error: locationError } = await supabase.from('sb_bus_locations').insert({
+      const { error: locationError } = await supabase.from('sb_bus_locations').upsert({
         bus_id: bus.id, trip_id: trip.id, latitude, longitude,
         recorded_at: new Date().toISOString()
-      });
+      }, { onConflict: 'bus_id' });
       if (locationError) setGpsMessage('GPS सेव्ह करताना त्रुटी: ' + locationError.message);
       else setGpsMessage('GPS सुरू आहे — लोकेशन अपडेट होत आहे.');
     }, (geoError) => {
