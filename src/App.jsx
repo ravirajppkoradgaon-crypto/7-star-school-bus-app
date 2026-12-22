@@ -203,10 +203,17 @@ export default function App() {
       supabase.from('sb_fee_payments').select('*').order('payment_date', { ascending: false }),
       supabase.from('sb_attendance').select('*').order('created_at', { ascending: false }).limit(100)
     ]);
-    const problem = b.error || r.error || s.error || d.error || fr.error || fp.error || at.error;
-    if (problem) return setError(problem.message);
-    setBuses(b.data || []); setRoutes(r.data || []); setStudents(s.data || []); setDrivers(d.data || []);
-    setFeeRecords(fr.data || []); setFeePayments(fp.data || []); setAttendanceRecords(at.data || []);
+    // Keep each successfully loaded section visible even if an unrelated table fails.
+    if (!b.error) setBuses(b.data || []);
+    if (!r.error) setRoutes(r.data || []);
+    if (!s.error) setStudents(s.data || []);
+    if (!d.error) setDrivers(d.data || []);
+    if (!fr.error) setFeeRecords(fr.data || []);
+    if (!fp.error) setFeePayments(fp.data || []);
+    if (!at.error) setAttendanceRecords(at.data || []);
+    const failed = [b,r,s,d,fr,fp,at].filter(x => x.error).map(x => x.error.message);
+    if (failed.length) setError('काही माहिती लोड झाली नाही: ' + [...new Set(failed)].join(' | '));
+    else setError('');
   }
 
   async function loadDriverData() {
@@ -378,15 +385,25 @@ export default function App() {
 
   async function addBus(e) {
     e.preventDefault(); setError(''); setNotice('');
+    const registrationNo = busForm.registration_no.trim().toUpperCase();
+    if (!registrationNo) return setError('कृपया गाडी क्रमांक टाका.');
+    const { data: existing, error: checkError } = await supabase.from('sb_buses')
+      .select('id,bus_name,registration_no').eq('registration_no', registrationNo).limit(1);
+    if (checkError) return setError('बस नोंदी तपासता आल्या नाहीत: ' + checkError.message);
+    if (existing?.length) return setError('हा गाडी क्रमांक आधीपासून नोंदलेला आहे (' + existing[0].bus_name + '). नवीन बस जोडण्याऐवजी विद्यमान बसची नोंद वापरा.');
     const driver = drivers.find(x => x.user_id === busForm.driver_user_id);
     const { error: saveError } = await supabase.from('sb_buses').insert({
-      bus_name: busForm.bus_name.trim(), registration_no: busForm.registration_no.trim(),
+      bus_name: busForm.bus_name.trim(), registration_no: registrationNo,
       driver_user_id: busForm.driver_user_id || null, driver_name: driver?.full_name || null,
       driver_phone: driver?.phone || null, capacity: Number(busForm.capacity) || null
     });
-    if (saveError) return setError(saveError.message);
+    if (saveError) {
+      if (saveError.code === '23505') return setError('हा गाडी क्रमांक आधीपासून वापरात आहे. बस यादी रिफ्रेश करून विद्यमान नोंद तपासा.');
+      return setError(saveError.message);
+    }
     setBusForm({ bus_name: '', registration_no: '', driver_user_id: '', capacity: '10' });
-    setNotice('बस यशस्वीपणे जोडली.'); await loadAdminData();
+    await loadAdminData();
+    setNotice('बस यशस्वीपणे जोडली.');
   }
 
   async function addRoute(e) {
