@@ -139,7 +139,8 @@ export default function App() {
 
   function sendFeeReminder(student, fee) {
     const balance = balanceForFee(fee);
-    const phone = (student.parent_phone || '').replace(/\\D/g, '');
+    let phone = (student.parent_phone || '').replace(/\\D/g, '');
+    if (phone.length === 10) phone = '91' + phone;
     if (!phone) return setError('या पालकांचा मोबाईल क्रमांक उपलब्ध नाही.');
     const message = `नमस्कार ${student.parent_name || 'पालक'}, ${student.full_name} यांची शैक्षणिक वर्ष ${fee.academic_year} ची फी बाकी आहे. एकूण फी: ₹${Number(fee.total_fee).toLocaleString('en-IN')}, जमा: ₹${paidForFee(fee.id).toLocaleString('en-IN')}, बाकी: ₹${balance.toLocaleString('en-IN')}. कृपया फी जमा करावी. - ७ स्टार प्रीस्कूल`;
     window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
