@@ -219,3 +219,28 @@ article button { margin: 12px 8px 0 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; }
 }
+.language-picker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 18px;
+}
+.language-picker label { margin: 0; color: #536384; }
+.language-picker select, .header-actions select {
+  width: auto;
+  min-width: 112px;
+  padding: 9px 12px;
+  font-weight: 800;
+}
+.header-actions { display: flex; align-items: center; gap: 10px; }
+header .header-actions select {
+  color: #fff;
+  background: rgba(255,255,255,.13);
+  border-color: rgba(255,255,255,.28);
+}
+header .header-actions select option { color: #172554; background: #fff; }
+@media (max-width: 650px) {
+  .header-actions { gap: 7px; }
+  .header-actions select { min-width: 90px; padding: 8px 7px; }
+}
