@@ -805,8 +805,35 @@ export default function App() {
     {notice && <p className="success">{notice}</p>}
   </div>;
 
+  async function logoutApp() {
+    setError('');
+    setNotice('');
+    try {
+      const { error: logoutError } = await supabase.auth.signOut({ scope: 'local' });
+      if (logoutError) throw logoutError;
+      setSession(null);
+      setProfile(null);
+      setBus(null);
+      setRoute(null);
+      setStudents([]);
+      setTrip(null);
+      setParentStudents([]);
+      setDriverAbsences([]);
+      setAdminAbsences([]);
+      setPushEnabled(false);
+      setPushSetupDone(false);
+      setEmail('');
+      setPassword('');
+      setParentPhone('');
+      setParentPin('');
+      setNotice('तुम्ही सुरक्षितपणे Logout झाला आहात.');
+    } catch (logoutError) {
+      setError('Logout करताना अडचण आली: ' + (logoutError?.message || 'कृपया पुन्हा प्रयत्न करा.'));
+    }
+  }
+
   return <main>
-    <header><h1>⭐ ७ स्टार प्रीस्कूल बस</h1><div className="header-actions"><select aria-label="Language" value={language} onChange={e => setLanguage(e.target.value)}><option value="en">English</option><option value="mr">मराठी</option></select><button onClick={() => supabase.auth.signOut()}>बाहेर पडा</button></div></header>
+    <header><h1>⭐ ७ स्टार प्रीस्कूल बस</h1><div className="header-actions"><select aria-label="Language" value={language} onChange={e => setLanguage(e.target.value)}><option value="en">English</option><option value="mr">मराठी</option></select><button type="button" onClick={logoutApp}>बाहेर पडा</button></div></header>
     {error && <p className="error">{error}</p>}
     {notice && <p className="success">{notice}</p>}
 
