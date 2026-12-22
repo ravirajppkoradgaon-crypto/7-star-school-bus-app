@@ -365,7 +365,7 @@ export default function App() {
     if (!fp.error) setFeePayments(fp.data || []);
     if (!at.error) setAttendanceRecords(at.data || []);
     if (!abs.error) setAdminAbsences(abs.data || []);
-    const failed = [b,r,s,d,fr,fp,at].filter(x => x.error).map(x => x.error.message);
+    const failed = [b,r,s,d,fr,fp,at,abs].filter(x => x.error).map(x => x.error.message);
     if (failed.length) setError('काही माहिती लोड झाली नाही: ' + [...new Set(failed)].join(' | '));
     else setError('');
   }
@@ -375,7 +375,7 @@ export default function App() {
       .eq('driver_user_id', session.user.id).maybeSingle();
     if (be) return setError(be.message);
     setBus(b);
-    if (!b) { setRoute(null); setBusRoutes([]); setStudents([]); setTrip(null); return; }
+    if (!b) { setRoute(null); setBusRoutes([]); setStudents([]); setDriverAbsences([]); setTrip(null); return; }
     const [r, s, t] = await Promise.all([
       supabase.from('sb_routes').select('*').eq('bus_id', b.id),
       supabase.from('sb_students').select('*').eq('bus_id', b.id).eq('active', true),
@@ -799,7 +799,7 @@ export default function App() {
       <section><h2>🗺️ माझे दोन्ही मार्ग</h2>
         <div className="header-actions"><button type="button" disabled={!!trip} onClick={() => { setRouteDirection('to_school'); setRoute(busRoutes.find(r => r.direction === 'to_school') || null); }}>शाळेत जाताना</button><button type="button" disabled={!!trip} onClick={() => { setRouteDirection('from_school'); setRoute(busRoutes.find(r => r.direction === 'from_school') || null); }}>शाळेतून येताना</button></div>
         <h3>{route?.route_name || 'या दिशेचा मार्ग उपलब्ध नाही'}</h3><p>{route?.details || ''}</p>
-        {Array.isArray(route?.stops) && route.stops.map((stop, i) => <p key={i}>📍 {typeof stop === 'string' ? stop : stop.name || stop.stop}</p>)}
+        {Array.isArray(route?.stops) && route.stops.filter(stop => { const stopName = typeof stop === 'string' ? stop : stop.name || stop.stop; return !driverAbsences.some(s => s.pickup_stop && s.pickup_stop === stopName); }).map((stop, i) => <p key={i}>📍 {typeof stop === 'string' ? stop : stop.name || stop.stop}</p>)}
       </section>
       <section><h2>👧 विद्यार्थी ({students.length})</h2>
         {students.map(s => <article key={s.id}><b>{s.full_name}</b>
