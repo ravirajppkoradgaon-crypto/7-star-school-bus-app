@@ -126,7 +126,7 @@ export default function App() {
   }
 
   async function deleteStudent(id) {
-    if (!window.confirm('ही विद्यार्थी नोंद कायमची हटवायची आहे का? ही कृती पूर्ववत करता येणार नाही.')) return;
+    if (!window.confirm('ही विद्यार्थी नोंद कायमची पुसून टाकायची आहे का? ही कृती पूर्ववत करता येणार नाही.')) return;
     setError(''); setNotice('');
     const { error: deleteError } = await supabase.from('sb_students').delete().eq('id', id);
     if (deleteError) return setError(deleteError.message);
@@ -156,90 +156,90 @@ export default function App() {
   }
 
   if (!session) return <div className="login">
-    <h1>⭐ 7 STAR SMART RIDE</h1><h2>School Bus App</h2>
+    <h1>⭐ ७ स्टार प्रीस्कूल बस</h1><h2>शाळेची बस व्यवस्थापन प्रणाली</h2>
     <form onSubmit={login}>
-      <input type="email" placeholder="ईमेल" value={email} onChange={e => setEmail(e.target.value)} required />
-      <input type="password" placeholder="पासवर्ड" value={password} onChange={e => setPassword(e.target.value)} required />
-      <button type="submit">लॉगिन करा</button>
+      <input type="email" placeholder="ई-मेल पत्ता" value={email} onChange={e => setEmail(e.target.value)} required />
+      <input type="password" placeholder="गुप्तशब्द" value={password} onChange={e => setPassword(e.target.value)} required />
+      <button type="submit">प्रवेश करा</button>
     </form>
     {error && <p className="error">{error}</p>}
   </div>;
 
   return <main>
-    <header><h1>⭐ 7 STAR SMART RIDE</h1><button onClick={() => supabase.auth.signOut()}>Logout</button></header>
+    <header><h1>⭐ ७ स्टार प्रीस्कूल बस</h1><button onClick={() => supabase.auth.signOut()}>बाहेर पडा</button></header>
     {error && <p className="error">{error}</p>}
     {notice && <p className="success">{notice}</p>}
 
     {profile?.role === 'driver' && <>
-      <section><h2>🚌 माझी बस</h2><h3>{bus?.bus_name || 'बस जोडलेली नाही'}</h3>
-        <p>गाडी क्रमांक: {bus?.registration_no || '—'}</p></section>
-      <section><h2>🗺️ माझा मार्ग</h2><h3>{route?.route_name || 'मार्ग उपलब्ध नाही'}</h3>
+      <section><h2>🚌 माझी बस</h2><h3>{bus?.bus_name || 'बसची नेमणूक झालेली नाही'}</h3>
+        <p>बस क्रमांक: {bus?.registration_no || '—'}</p></section>
+      <section><h2>🗺️ माझा मार्ग</h2><h3>{route?.route_name || 'मार्गाची माहिती उपलब्ध नाही'}</h3>
         <p>{route?.details || ''}</p>
         {Array.isArray(route?.stops) && route.stops.map((stop, i) =>
           <p key={i}>📍 {typeof stop === 'string' ? stop : stop.name || stop.stop}</p>)}
       </section>
       <section><h2>👧 विद्यार्थी ({students.length})</h2>
         {students.map(s => <article key={s.id}><b>{s.full_name}</b>
-          <p>वर्ग: {s.class_name}</p><p>थांबा: {s.pickup_stop || '—'}</p></article>)}
+          <p>इयत्ता: {s.class_name}</p><p>थांबा: {s.pickup_stop || '—'}</p></article>)}
       </section>
-      <section><h2>फेरी व्यवस्थापन</h2>
-        {trip ? <button className="stop" onClick={endTrip}>फेरी संपवा</button>
-          : <button onClick={startTrip} disabled={!bus}>फेरी सुरू करा</button>}
+      <section><h2>बस फेरी व्यवस्थापन</h2>
+        {trip ? <button className="stop" onClick={endTrip}>बस फेरी समाप्त करा</button>
+          : <button onClick={startTrip} disabled={!bus}>बस फेरी सुरू करा</button>}
       </section>
     </>}
 
     {profile?.role === 'admin' && <>
-      <section><h2>👋 ॲडमिन डॅशबोर्ड</h2><p>स्वागत आहे, {profile.full_name}</p>
-        <p>एकूण बस: <b>{buses.length}</b>　मार्ग: <b>{routes.length}</b>　विद्यार्थी: <b>{students.length}</b></p>
+      <section><h2>👋 प्रशासक डॅशबोर्ड</h2><p>आपले स्वागत आहे, {profile.full_name}</p>
+        <p>एकूण बसेस: <b>{buses.length}</b>　मार्ग: <b>{routes.length}</b>　विद्यार्थी: <b>{students.length}</b></p>
       </section>
 
       <section><h2>🚌 बस व्यवस्थापन</h2>
         <form onSubmit={addBus}>
           <input placeholder="बसचे नाव" value={busForm.bus_name} onChange={e => setBusForm({...busForm,bus_name:e.target.value})} required />
           <input placeholder="गाडी क्रमांक" value={busForm.registration_no} onChange={e => setBusForm({...busForm,registration_no:e.target.value})} required />
-          <label>ड्रायव्हर निवडा</label>
+          <label>चालक निवडा</label>
           <select value={busForm.driver_user_id} onChange={e => setBusForm({...busForm,driver_user_id:e.target.value})}>
-            <option value="">ड्रायव्हर नंतर निवडा</option>
+            <option value="">चालक नंतर निवडा</option>
             {drivers.map(d => <option key={d.user_id} value={d.user_id}>{d.full_name}</option>)}
           </select>
-          <input type="number" min="1" placeholder="बस क्षमता" value={busForm.capacity} onChange={e => setBusForm({...busForm,capacity:e.target.value})} />
-          <button type="submit">+ बस जोडा</button>
+          <input type="number" min="1" placeholder="बसची विद्यार्थी क्षमता" value={busForm.capacity} onChange={e => setBusForm({...busForm,capacity:e.target.value})} />
+          <button type="submit">+ बस समाविष्ट करा</button>
         </form>
-        {buses.map(b => <article key={b.id}><b>{b.bus_name}</b><p>क्रमांक: {b.registration_no} | ड्रायव्हर: {b.driver_name || 'नियुक्त नाही'} | क्षमता: {b.capacity || '—'}</p></article>)}
+        {buses.map(b => <article key={b.id}><b>{b.bus_name}</b><p>क्रमांक: {b.registration_no} | चालक: {b.driver_name || 'नेमणूक केलेली नाही'} | क्षमता: {b.capacity || '—'}</p></article>)}
       </section>
 
-      <section><h2>🗺️ मार्ग व्यवस्थापन</h2>
+      <section><h2>🗺️ बस मार्ग व्यवस्थापन</h2>
         <form onSubmit={addRoute}>
           <input placeholder="मार्गाचे नाव" value={routeForm.route_name} onChange={e => setRouteForm({...routeForm,route_name:e.target.value})} required />
-          <input placeholder="मार्गाचे वर्णन" value={routeForm.details} onChange={e => setRouteForm({...routeForm,details:e.target.value})} />
+          <input placeholder="मार्गाची माहिती" value={routeForm.details} onChange={e => setRouteForm({...routeForm,details:e.target.value})} />
           <label>बस निवडा</label>
           <select value={routeForm.bus_id} onChange={e => setRouteForm({...routeForm,bus_id:e.target.value})}>
             <option value="">बस निवडा</option>{buses.map(b => <option key={b.id} value={b.id}>{b.bus_name} ({b.registration_no})</option>)}
           </select>
-          <input placeholder="थांबे (स्वल्पविरामाने वेगळे करा)" value={routeForm.stops} onChange={e => setRouteForm({...routeForm,stops:e.target.value})} />
-          <button type="submit">+ मार्ग जोडा</button>
+          <input placeholder="थांब्यांची नावे (स्वल्पविरामाने वेगळी लिहा)" value={routeForm.stops} onChange={e => setRouteForm({...routeForm,stops:e.target.value})} />
+          <button type="submit">+ मार्ग समाविष्ट करा</button>
         </form>
         {routes.map(r => <article key={r.id}><b>{r.route_name}</b><p>{r.details}</p><p>थांबे: {(r.stops || []).map(x => typeof x === 'string' ? x : x.name || x.stop).join(', ')}</p></article>)}
       </section>
 
-      <section><h2>👧 विद्यार्थी व्यवस्थापन</h2>
+      <section><h2>👧 विद्यार्थी नोंदणी व व्यवस्थापन</h2>
         <form onSubmit={addStudent}>
-          <input placeholder="विद्यार्थ्याचे पूर्ण नाव" value={studentForm.full_name} onChange={e => setStudentForm({...studentForm,full_name:e.target.value})} required />
-          <input placeholder="वर्ग (उदा. Nursery, LKG, UKG)" value={studentForm.class_name} onChange={e => setStudentForm({...studentForm,class_name:e.target.value})} />
+          <input placeholder="विद्यार्थ्याचे संपूर्ण नाव" value={studentForm.full_name} onChange={e => setStudentForm({...studentForm,full_name:e.target.value})} required />
+          <input placeholder="वर्ग (उदा. बालवाडी, एलकेजी, यूकेजी)" value={studentForm.class_name} onChange={e => setStudentForm({...studentForm,class_name:e.target.value})} />
           <label>बस निवडा</label>
           <select value={studentForm.bus_id} onChange={e => setStudentForm({...studentForm,bus_id:e.target.value})} required>
-            <option value="">बस निवडा (आवश्यक)</option>{buses.map(b => <option key={b.id} value={b.id}>{b.bus_name}</option>)}
+            <option value="">बस निवडा (अनिवार्य)</option>{buses.map(b => <option key={b.id} value={b.id}>{b.bus_name}</option>)}
           </select>
-          <input placeholder="पालकांचे नाव" value={studentForm.parent_name} onChange={e => setStudentForm({...studentForm,parent_name:e.target.value})} />
-          <input type="tel" maxLength="10" placeholder="पालकांचा मोबाईल नंबर" value={studentForm.parent_phone} onChange={e => setStudentForm({...studentForm,parent_phone:e.target.value})} />
-          <input placeholder="पिकअप थांबा" value={studentForm.pickup_stop} onChange={e => setStudentForm({...studentForm,pickup_stop:e.target.value})} />
-          <button type="submit">+ विद्यार्थी जोडा</button>
+          <input placeholder="पालकांचे पूर्ण नाव" value={studentForm.parent_name} onChange={e => setStudentForm({...studentForm,parent_name:e.target.value})} />
+          <input type="tel" maxLength="10" placeholder="पालकांचा भ्रमणध्वनी क्रमांक" value={studentForm.parent_phone} onChange={e => setStudentForm({...studentForm,parent_phone:e.target.value})} />
+          <input placeholder="विद्यार्थ्याचा बस थांबा" value={studentForm.pickup_stop} onChange={e => setStudentForm({...studentForm,pickup_stop:e.target.value})} />
+          <button type="submit">+ विद्यार्थी नोंदवा</button>
         </form>
-        {students.map(s => <article key={s.id}><b>{s.full_name}</b><p>वर्ग: {s.class_name || '—'} | बस: {buses.find(b => b.id === s.bus_id)?.bus_name || 'नियुक्त नाही'}</p><p>पालक: {s.parent_name || '—'} | फोन: {s.parent_phone || '—'} | थांबा: {s.pickup_stop || '—'}</p><p>स्थिती: {s.active ? 'चालू प्रवेश' : 'प्रवेश रद्द'}</p>{s.active && <button type="button" className="stop" onClick={() => cancelStudent(s.id)}>प्रवेश रद्द करा</button>} <button type="button" onClick={() => deleteStudent(s.id)}>नोंद कायमची हटवा</button></article>)}
+        {students.map(s => <article key={s.id}><b>{s.full_name}</b><p>इयत्ता: {s.class_name || '—'} | बस: {buses.find(b => b.id === s.bus_id)?.bus_name || 'नेमणूक केलेली नाही'}</p><p>पालक: {s.parent_name || '—'} | मोबाईल: {s.parent_phone || '—'} | थांबा: {s.pickup_stop || '—'}</p><p>प्रवेश स्थिती: {s.active ? 'प्रवेश सुरू' : 'प्रवेश रद्द'}</p>{s.active && <button type="button" className="stop" onClick={() => cancelStudent(s.id)}>प्रवेश रद्द करा</button>} <button type="button" onClick={() => deleteStudent(s.id)}>नोंद कायमची पुसून टाका</button></article>)}
       </section>
     </>}
 
-    {profile?.role === 'parent' && <section><h2>पालक डॅशबोर्ड</h2><p>स्वागत आहे, {profile.full_name}</p></section>}
-    {!profile && <p>प्रोफाइल माहिती उपलब्ध नाही.</p>}
+    {profile?.role === 'parent' && <section><h2>पालक विभाग</h2><p>आपले स्वागत आहे, {profile.full_name}</p></section>}
+    {!profile && <p>वापरकर्त्याची माहिती उपलब्ध नाही.</p>}
   </main>;
 }
