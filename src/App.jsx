@@ -9,9 +9,9 @@ export default function App() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [parentPhone, setParentPhone] = useState('');
-  const [parentOtp, setParentOtp] = useState('');
-  const [otpSent, setOtpSent] = useState(false);
-  const [otpBusy, setOtpBusy] = useState(false);
+  const [parentPin, setParentPin] = useState('');
+  const [pinBusy, setPinBusy] = useState(false);
+  const [pinInputs, setPinInputs] = useState({});
   const [bus, setBus] = useState(null);
   const [route, setRoute] = useState(null);
   const [students, setStudents] = useState([]);
@@ -33,13 +33,13 @@ export default function App() {
   const [notice, setNotice] = useState('');
   const [busForm, setBusForm] = useState({ bus_name: '', registration_no: '', driver_user_id: '', capacity: '10' });
   const [routeForm, setRouteForm] = useState({ route_name: '', details: '', bus_id: '', stops: '' });
-  const [studentForm, setStudentForm] = useState({ full_name: '', class_name: '', bus_id: '', parent_name: '', parent_phone: '', pickup_stop: '' });
+  const [studentForm, setStudentForm] = useState({ full_name: '', class_name: '', bus_id: '', parent_name: '', parent_phone: '', parent_pin: '', pickup_stop: '' });
 
 
   useEffect(() => {
     localStorage.setItem('7star-language', language);
     const dictionary = [
-      ['शाळेची बस व्यवस्थापन प्रणाली','School Bus Management System'],
+      ['शाळेची बस व्यवस्थापन प्रणाली','School Bus Management System'],['पालक लॉगिन — मोबाईल नंबर + PIN','Parent Login — Mobile Number + PIN'],['६ अंकी PIN','6-digit PIN'],['PIN सेट करा','Set PIN'],['पालकांचा PIN (६ अंकी)','Parent PIN (6 digits)'],['PIN तयार करा','Create PIN'],['मोबाईल नंबर किंवा PIN चुकीचा आहे.','Incorrect mobile number or PIN.'],
       ['ई-मेल पत्ता','Email address'],['गुप्तशब्द','Password'],['प्रवेश करा','Log in'],['बाहेर पडा','Log out'],
       ['माझी बस','My Bus'],['माझा मार्ग','My Route'],['बसची नेमणूक झालेली नाही','No bus assigned'],
       ['बस क्रमांक:','Bus number:'],['मार्गाची माहिती उपलब्ध नाही','Route information unavailable'],
@@ -313,36 +313,39 @@ export default function App() {
   function formatParentPhone(value) {
     const digits = value.replace(/\D/g, '');
     const ten = digits.length > 10 ? digits.slice(-10) : digits;
-    return ten.length === 10 ? '+91' + ten : '';
+    return ten.length === 10 ? ten : '';
   }
 
-  async function sendParentOtp(e) {
+  async function loginParentWithPin(e) {
     e.preventDefault(); setError(''); setNotice('');
     const phone = formatParentPhone(parentPhone);
+    const pin = parentPin.trim();
     if (!phone) return setError('कृपया योग्य १० अंकी मोबाईल नंबर टाका.');
-    setOtpBusy(true);
-    const { error: otpError } = await supabase.auth.signInWithOtp({ phone, options: { shouldCreateUser: true } });
-    setOtpBusy(false);
-    if (otpError) return setError('OTP पाठवता आला नाही: ' + otpError.message);
-    setParentPhone(phone); setOtpSent(true);
-    setNotice('OTP SMS ने पाठवला आहे. मोबाईलवरील ६ अंकी कोड टाका.');
+    if (!/^\d{6}$/.test(pin)) return setError('६ अंकी PIN योग्य टाका.');
+    setPinBusy(true);
+    const { data, error: authError } = await supabase.auth.signInAnonymously();
+    if (authError) {
+      setPinBusy(false);
+      return setError('PIN लॉगिन सुरू झाले नाही. Supabase मध्ये Anonymous Sign-ins सुरू करणे आवश्यक आहे.');
+    }
+    const { data: linkedCount, error: pinError } = await supabase.rpc('sb_parent_pin_login', { p_phone: phone, p_pin: pin });
+    setPinBusy(false);
+    if (pinError) {
+      await supabase.auth.signOut();
+      return setError(pinError.message || 'मोबाईल नंबर किंवा PIN चुकीचा आहे.');
+    }
+    setSession({ ...data.session });
+    setParentPin('');
+    setNotice(Number(linkedCount) > 0 ? 'पालक लॉगिन यशस्वी झाले.' : 'पालक लॉगिन यशस्वी झाले.');
   }
 
-  async function verifyParentOtp(e) {
-    e.preventDefault(); setError(''); setNotice('');
-    const phone = formatParentPhone(parentPhone);
-    if (!phone || !/^\d{6}$/.test(parentOtp.trim())) return setError('६ अंकी OTP योग्य टाका.');
-    setOtpBusy(true);
-    const { data, error: verifyError } = await supabase.auth.verifyOtp({ phone, token: parentOtp.trim(), type: 'sms' });
-    if (verifyError) { setOtpBusy(false); return setError('OTP पडताळणी अयशस्वी: ' + verifyError.message); }
-    const { data: linkedCount, error: linkError } = await supabase.rpc('sb_claim_parent_students');
-    setOtpBusy(false);
-    if (linkError) {
-      await supabase.auth.signOut();
-      return setError(linkError.message || 'हा मोबाईल नंबर शाळेच्या नोंदीत सापडला नाही. शाळेशी संपर्क साधा.');
-    }
-    setSession(data.session);
-    setNotice(Number(linkedCount) > 0 ? 'पालक खाते यशस्वीपणे जोडले.' : 'पालक खाते तयार झाले.');
+  async function setParentPinForStudent(student) {
+    const pin = (pinInputs[student.id] || '').trim();
+    if (!/^\d{6}$/.test(pin)) return setError('कृपया ६ अंकी PIN टाका.');
+    const { error: pinError } = await supabase.rpc('sb_set_parent_pin', { p_phone: student.parent_phone, p_pin: pin });
+    if (pinError) return setError(pinError.message);
+    setPinInputs(current => ({ ...current, [student.id]: '' }));
+    setNotice(student.full_name + ' यांच्या पालकांचा PIN सेट झाला.');
   }
 
   async function startTrip() {
@@ -420,6 +423,8 @@ export default function App() {
     const className = studentForm.class_name.trim();
     const parentPhone = studentForm.parent_phone.trim();
     if (!studentForm.bus_id) return setError('कृपया विद्यार्थ्यासाठी बस निवडा.');
+    if (!/^\d{10}$/.test(parentPhone.replace(/\D/g, ''))) return setError('पालकांचा १० अंकी मोबाईल नंबर आवश्यक आहे.');
+    if (!/^\d{6}$/.test(studentForm.parent_pin)) return setError('पालकांसाठी ६ अंकी PIN सेट करा.');
     const { data: duplicate, error: checkError } = await supabase.from('sb_students')
       .select('id').eq('full_name', fullName).eq('class_name', className)
       .eq('parent_phone', parentPhone).eq('active', true).limit(1);
@@ -432,8 +437,11 @@ export default function App() {
       active: true
     });
     if (saveError) return setError(saveError.message);
-    setStudentForm({ full_name: '', class_name: '', bus_id: '', parent_name: '', parent_phone: '', pickup_stop: '' });
-    setNotice('विद्यार्थी यशस्वीपणे जोडला.'); await loadAdminData();
+    const { error: pinError } = await supabase.rpc('sb_set_parent_pin', { p_phone: parentPhone, p_pin: studentForm.parent_pin });
+    setStudentForm({ full_name: '', class_name: '', bus_id: '', parent_name: '', parent_phone: '', parent_pin: '', pickup_stop: '' });
+    if (pinError) setError('विद्यार्थी नोंदला; मात्र PIN सेट करताना त्रुटी: ' + pinError.message);
+    else setNotice('विद्यार्थी आणि पालक PIN यशस्वीपणे जतन झाले.');
+    await loadAdminData();
   }
 
   if (sessionLoading) return <div className="login"><h1>⭐ ७ स्टार प्रीस्कूल बस</h1><p>तुमचे लॉगिन तपासत आहोत...</p></div>;
@@ -448,14 +456,13 @@ export default function App() {
       </form>
     </div>
     <div className="login-divider"><span>पालकांसाठी</span></div>
-    <div className="login-method parent-login"><h3>👨‍👩‍👧 पालक लॉगिन — मोबाईल OTP</h3>
-      <form onSubmit={otpSent ? verifyParentOtp : sendParentOtp}>
-        <input type="tel" inputMode="numeric" maxLength="10" placeholder="मोबाईल नंबर (१० अंकी)" value={parentPhone.replace(/^\+91/, '')} onChange={e => { setParentPhone(e.target.value.replace(/\D/g, '').slice(0,10)); setOtpSent(false); setParentOtp(''); }} required />
-        {otpSent && <input type="text" inputMode="numeric" autoComplete="one-time-code" maxLength="6" placeholder="६ अंकी OTP" value={parentOtp} onChange={e => setParentOtp(e.target.value.replace(/\D/g, '').slice(0,6))} required />}
-        <button type="submit" disabled={otpBusy}>{otpBusy ? 'कृपया थांबा...' : otpSent ? 'OTP पडताळा व प्रवेश करा' : 'OTP पाठवा'}</button>
+    <div className="login-method parent-login"><h3>👨‍👩‍👧 पालक लॉगिन — मोबाईल नंबर + PIN</h3>
+      <form onSubmit={loginParentWithPin}>
+        <input type="tel" inputMode="numeric" maxLength="10" placeholder="मोबाईल नंबर (१० अंकी)" value={parentPhone} onChange={e => setParentPhone(e.target.value.replace(/\D/g, '').slice(0,10))} required />
+        <input type="password" inputMode="numeric" maxLength="6" autoComplete="current-password" placeholder="६ अंकी PIN" value={parentPin} onChange={e => setParentPin(e.target.value.replace(/\D/g, '').slice(0,6))} required />
+        <button type="submit" disabled={pinBusy}>{pinBusy ? 'कृपया थांबा...' : 'पालक लॉगिन करा'}</button>
       </form>
-      {otpSent && <button type="button" className="resend-otp" onClick={sendParentOtp} disabled={otpBusy}>OTP पुन्हा पाठवा</button>}
-      <p className="login-hint">शाळेच्या प्रवेश नोंदीत दिलेल्या पालकांच्या मोबाईल नंबरवर OTP पाठवला जाईल.</p>
+      <p className="login-hint">शाळेने दिलेला ६ अंकी PIN वापरा. SMS किंवा OTP लागत नाही.</p>
     </div>
     {error && <p className="error">{error}</p>}
     {notice && <p className="success">{notice}</p>}
@@ -580,11 +587,12 @@ export default function App() {
             <option value="">बस निवडा (अनिवार्य)</option>{buses.map(b => <option key={b.id} value={b.id}>{b.bus_name}</option>)}
           </select>
           <input placeholder="पालकांचे पूर्ण नाव" value={studentForm.parent_name} onChange={e => setStudentForm({...studentForm,parent_name:e.target.value})} />
-          <input type="tel" maxLength="10" placeholder="पालकांचा भ्रमणध्वनी क्रमांक" value={studentForm.parent_phone} onChange={e => setStudentForm({...studentForm,parent_phone:e.target.value})} />
+          <input type="tel" maxLength="10" placeholder="पालकांचा भ्रमणध्वनी क्रमांक" value={studentForm.parent_phone} onChange={e => setStudentForm({...studentForm,parent_phone:e.target.value.replace(/\D/g,'').slice(0,10)})} required />
+          <input type="password" inputMode="numeric" maxLength="6" placeholder="पालकांचा PIN (६ अंकी)" value={studentForm.parent_pin} onChange={e => setStudentForm({...studentForm,parent_pin:e.target.value.replace(/\D/g,'').slice(0,6)})} required />
           <input placeholder="विद्यार्थ्याचा बस थांबा" value={studentForm.pickup_stop} onChange={e => setStudentForm({...studentForm,pickup_stop:e.target.value})} />
           <button type="submit">+ विद्यार्थी नोंदवा</button>
         </form>
-        {students.map(s => <article key={s.id}><b>{s.full_name}</b><p>इयत्ता: {s.class_name || '—'} | बस: {buses.find(b => b.id === s.bus_id)?.bus_name || 'नेमणूक केलेली नाही'}</p><p>पालक: {s.parent_name || '—'} | मोबाईल: {s.parent_phone || '—'} | थांबा: {s.pickup_stop || '—'}</p><p>प्रवेश स्थिती: {s.active ? 'प्रवेश सुरू' : 'प्रवेश रद्द'}</p>{s.active && <button type="button" className="stop" onClick={() => cancelStudent(s.id)}>प्रवेश रद्द करा</button>} <button type="button" onClick={() => deleteStudent(s.id)}>नोंद कायमची पुसून टाका</button></article>)}
+        {students.map(s => <article key={s.id}><b>{s.full_name}</b><p>इयत्ता: {s.class_name || '—'} | बस: {buses.find(b => b.id === s.bus_id)?.bus_name || 'नेमणूक केलेली नाही'}</p><p>पालक: {s.parent_name || '—'} | मोबाईल: {s.parent_phone || '—'} | थांबा: {s.pickup_stop || '—'}</p>{s.active && <form onSubmit={e => { e.preventDefault(); setParentPinForStudent(s); }}><input type="password" inputMode="numeric" maxLength="6" placeholder="पालकांचा ६ अंकी PIN" value={pinInputs[s.id] || ''} onChange={e => setPinInputs(current => ({...current,[s.id]:e.target.value.replace(/\D/g,'').slice(0,6)}))} required /><button type="submit">PIN सेट / बदल करा</button></form>}<p>प्रवेश स्थिती: {s.active ? 'प्रवेश सुरू' : 'प्रवेश रद्द'}</p>{s.active && <button type="button" className="stop" onClick={() => cancelStudent(s.id)}>प्रवेश रद्द करा</button>} <button type="button" onClick={() => deleteStudent(s.id)}>नोंद कायमची पुसून टाका</button></article>)}
       </section>
     </>}
 
