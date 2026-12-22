@@ -7,6 +7,10 @@ export default function App() {
   const [profile, setProfile] = useState(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [parentPhone, setParentPhone] = useState('');
+  const [parentOtp, setParentOtp] = useState('');
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpBusy, setOtpBusy] = useState(false);
   const [bus, setBus] = useState(null);
   const [route, setRoute] = useState(null);
   const [students, setStudents] = useState([]);
@@ -220,7 +224,15 @@ export default function App() {
     if (studentError) return setError(studentError.message);
     setParentStudents(ownStudents || []);
     const ids = (ownStudents || []).map(s => s.id);
-    if (!ids.length) { setFeeRecords([]); setFeePayments([]); return; }
+    if (!ids.length) { setFeeRecords([]); setFeePayments([]); setAttendanceRecords([]); setBuses([]); return; }
+    const busIds = [...new Set((ownStudents || []).map(s => s.bus_id).filter(Boolean))];
+    const [busResult, attendanceResult] = await Promise.all([
+      busIds.length ? supabase.from('sb_buses').select('*').in('id', busIds) : Promise.resolve({data:[],error:null}),
+      supabase.from('sb_attendance').select('*').in('student_id', ids).order('attendance_date', {ascending:false}).limit(100)
+    ]);
+    if (busResult.error) return setError(busResult.error.message);
+    if (attendanceResult.error) return setError(attendanceResult.error.message);
+    setBuses(busResult.data || []); setAttendanceRecords(attendanceResult.data || []);
     const { data: fr, error: feeError } = await supabase.from('sb_fee_records')
       .select('*').in('student_id', ids).order('created_at', { ascending: false });
     if (feeError) return setError(feeError.message);
@@ -283,6 +295,41 @@ export default function App() {
     e.preventDefault(); setError('');
     const { error: loginError } = await supabase.auth.signInWithPassword({ email, password });
     if (loginError) setError(loginError.message);
+  }
+
+  function formatParentPhone(value) {
+    const digits = value.replace(/\D/g, '');
+    const ten = digits.length > 10 ? digits.slice(-10) : digits;
+    return ten.length === 10 ? '+91' + ten : '';
+  }
+
+  async function sendParentOtp(e) {
+    e.preventDefault(); setError(''); setNotice('');
+    const phone = formatParentPhone(parentPhone);
+    if (!phone) return setError('कृपया योग्य १० अंकी मोबाईल नंबर टाका.');
+    setOtpBusy(true);
+    const { error: otpError } = await supabase.auth.signInWithOtp({ phone, options: { shouldCreateUser: true } });
+    setOtpBusy(false);
+    if (otpError) return setError('OTP पाठवता आला नाही: ' + otpError.message);
+    setParentPhone(phone); setOtpSent(true);
+    setNotice('OTP SMS ने पाठवला आहे. मोबाईलवरील ६ अंकी कोड टाका.');
+  }
+
+  async function verifyParentOtp(e) {
+    e.preventDefault(); setError(''); setNotice('');
+    const phone = formatParentPhone(parentPhone);
+    if (!phone || !/^\d{6}$/.test(parentOtp.trim())) return setError('६ अंकी OTP योग्य टाका.');
+    setOtpBusy(true);
+    const { data, error: verifyError } = await supabase.auth.verifyOtp({ phone, token: parentOtp.trim(), type: 'sms' });
+    if (verifyError) { setOtpBusy(false); return setError('OTP पडताळणी अयशस्वी: ' + verifyError.message); }
+    const { data: linkedCount, error: linkError } = await supabase.rpc('sb_claim_parent_students');
+    setOtpBusy(false);
+    if (linkError) {
+      await supabase.auth.signOut();
+      return setError(linkError.message || 'हा मोबाईल नंबर शाळेच्या नोंदीत सापडला नाही. शाळेशी संपर्क साधा.');
+    }
+    setSession(data.session);
+    setNotice(Number(linkedCount) > 0 ? 'पालक खाते यशस्वीपणे जोडले.' : 'पालक खाते तयार झाले.');
   }
 
   async function startTrip() {
@@ -378,12 +425,25 @@ export default function App() {
 
   if (!session) return <div className="login">
     <div className="language-picker"><label>Language / भाषा</label><select value={language} onChange={e => setLanguage(e.target.value)}><option value="en">English</option><option value="mr">मराठी</option></select></div><h1>⭐ ७ स्टार प्रीस्कूल बस</h1><h2>शाळेची बस व्यवस्थापन प्रणाली</h2>
-    <form onSubmit={login}>
-      <input type="email" placeholder="ई-मेल पत्ता" value={email} onChange={e => setEmail(e.target.value)} required />
-      <input type="password" placeholder="गुप्तशब्द" value={password} onChange={e => setPassword(e.target.value)} required />
-      <button type="submit">प्रवेश करा</button>
-    </form>
+    <div className="login-method"><h3>शाळा / चालक लॉगिन</h3>
+      <form onSubmit={login}>
+        <input type="email" placeholder="ई-मेल पत्ता" value={email} onChange={e => setEmail(e.target.value)} required />
+        <input type="password" placeholder="गुप्तशब्द" value={password} onChange={e => setPassword(e.target.value)} required />
+        <button type="submit">प्रवेश करा</button>
+      </form>
+    </div>
+    <div className="login-divider"><span>पालकांसाठी</span></div>
+    <div className="login-method parent-login"><h3>👨‍👩‍👧 पालक लॉगिन — मोबाईल OTP</h3>
+      <form onSubmit={otpSent ? verifyParentOtp : sendParentOtp}>
+        <input type="tel" inputMode="numeric" maxLength="10" placeholder="मोबाईल नंबर (१० अंकी)" value={parentPhone.replace(/^\+91/, '')} onChange={e => { setParentPhone(e.target.value.replace(/\D/g, '').slice(0,10)); setOtpSent(false); setParentOtp(''); }} required />
+        {otpSent && <input type="text" inputMode="numeric" autoComplete="one-time-code" maxLength="6" placeholder="६ अंकी OTP" value={parentOtp} onChange={e => setParentOtp(e.target.value.replace(/\D/g, '').slice(0,6))} required />}
+        <button type="submit" disabled={otpBusy}>{otpBusy ? 'कृपया थांबा...' : otpSent ? 'OTP पडताळा व प्रवेश करा' : 'OTP पाठवा'}</button>
+      </form>
+      {otpSent && <button type="button" className="resend-otp" onClick={sendParentOtp} disabled={otpBusy}>OTP पुन्हा पाठवा</button>}
+      <p className="login-hint">शाळेच्या प्रवेश नोंदीत दिलेल्या पालकांच्या मोबाईल नंबरवर OTP पाठवला जाईल.</p>
+    </div>
     {error && <p className="error">{error}</p>}
+    {notice && <p className="success">{notice}</p>}
   </div>;
 
   return <main>
@@ -522,6 +582,13 @@ export default function App() {
           </article>;
         })}
         {!parentStudents.length && <p>आपल्या खात्याशी विद्यार्थी जोडलेला नाही. कृपया शाळेशी संपर्क साधा.</p>}
+      </section>
+      <section><h2>📋 पालक उपस्थिती</h2>
+        {parentStudents.map(s => <article key={s.id}><b>{s.full_name}</b>
+          {attendanceRecords.filter(a => a.student_id === s.id).length
+            ? attendanceRecords.filter(a => a.student_id === s.id).map(a => <p key={a.id}>{a.attendance_date} — {a.status}</p>)
+            : <p>अजून उपस्थिती नोंद नाही.</p>}
+        </article>)}
       </section>
       <section><h2>💰 माझ्या पाल्याची फी</h2>
         {parentStudents.map(s => <article key={s.id}><b>{s.full_name}</b><p>वर्ग: {s.class_name || '—'}</p>
