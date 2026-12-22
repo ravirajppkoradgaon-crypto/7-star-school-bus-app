@@ -244,3 +244,53 @@ header .header-actions select option { color: #172554; background: #fff; }
   .header-actions { gap: 7px; }
   .header-actions select { min-width: 90px; padding: 8px 7px; }
 }
+
+
+.login-method {
+  padding: 17px;
+  border: 1px solid #e3e9f7;
+  border-radius: 17px;
+  background: linear-gradient(145deg, #fbfcff, #f4f7ff);
+}
+.login-method h3 {
+  margin: 0 0 13px;
+  color: #233d82;
+  font-size: 16px;
+  font-weight: 800;
+}
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+  color: #8994ad;
+  font-size: 13px;
+  font-weight: 800;
+}
+.login-divider::before, .login-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #e5eaf5;
+}
+.parent-login {
+  border-color: #dce6ff;
+  background: linear-gradient(145deg, #f4f7ff, #eef3ff);
+}
+.parent-login h3 { color: #1e429b; }
+.login-hint {
+  margin: 12px 0 0;
+  color: #71809f;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.resend-otp {
+  width: auto !important;
+  margin-top: 9px !important;
+  padding: 8px 12px;
+  color: #3155b8;
+  background: #e7edff;
+  box-shadow: none;
+}
+.login-method form { display: flex; flex-direction: column; gap: 10px; }
+.login-method form button { width: 100%; }
