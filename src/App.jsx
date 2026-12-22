@@ -75,7 +75,7 @@ export default function App() {
       ['आपल्या खात्याशी विद्यार्थी जोडलेला नाही. कृपया शाळेशी संपर्क साधा.','No student is linked to your account. Please contact the school.'],
       ['वापरकर्त्याची माहिती उपलब्ध नाही.','User profile is unavailable.'],
       ['विद्यार्थी उपस्थिती','Student Attendance'],['बस मध्ये चढला','Boarded the bus'],['बस मधून उतरला','Dropped off'],['अजून उपस्थिती नोंद नाही.','No attendance recorded yet.'],['फेरी सुरू केल्यानंतर उपस्थिती नोंदवता येईल.','Attendance can be marked after starting a trip.'],
-      ['बसचे GPS लोकेशन','Bus GPS Location'],['GPS सुरू आहे — लोकेशन अपडेट होत आहे.','GPS is active — location is updating.'],['GPS परवानगी द्या आणि मोबाईलचे Location सुरू ठेवा.','Allow GPS permission and keep phone Location turned on.'],['तुमच्या बसचे Live लोकेशन','Your Bus Live Location'],['लोकेशन अजून उपलब्ध नाही. चालकाने फेरी सुरू केल्यावर दिसेल.','Location is not available yet. It will appear after the driver starts the trip.'],['नकाशावर पाहा','View on Map'],['शेवटचे अपडेट:','Last update:'],['या बसची फेरी सध्या सुरू नाही.','This bus is not currently on a trip.']
+      ['बसचे GPS लोकेशन','Bus GPS Location'],['GPS सुरू आहे — लोकेशन अपडेट होत आहे.','GPS is active — location is updating.'],['GPS परवानगी द्या आणि मोबाईलचे Location सुरू ठेवा.','Allow GPS permission and keep phone Location turned on.'],['तुमच्या बसचे Live लोकेशन','Your Bus Live Location'],['लोकेशन अजून उपलब्ध नाही. चालकाने फेरी सुरू केल्यावर दिसेल.','Location is not available yet. It will appear after the driver starts the trip.'],['नकाशावर पाहा','View on Map'],['बस जवळ येत आहे!','Bus is approaching!'],['बस थांब्यापासून सुमारे ','The bus is about '],[' मीटर अंतरावर आहे.',' meters from the stop.'],['कृपया तयार राहा. हा अंदाजे जवळ येण्याचा अलर्ट आहे.','Please get ready. This is an approximate arrival alert.'],['ठीक आहे','OK'],['शेवटचे अपडेट:','Last update:'],['या बसची फेरी सध्या सुरू नाही.','This bus is not currently on a trip.']
     ];
     const toEnglish = (value) => dictionary.reduce((text, pair) => text.split(pair[0]).join(pair[1]), value);
     const toMarathi = (value) => dictionary.reduce((text, pair) => text.split(pair[1]).join(pair[0]), value);
@@ -244,6 +244,15 @@ export default function App() {
     checkStopProximity();
     return () => { cancelled = true; };
   }, [profile?.role, parentStudents, latestLocations]);
+
+  async function enableParentNotifications() {
+    if (!('Notification' in window)) {
+      setNotice('या ब्राउझरमध्ये सूचना सुविधा उपलब्ध नाही.');
+      return;
+    }
+    const permission = await Notification.requestPermission();
+    setNotice(permission === 'granted' ? 'ब्राउझर सूचना सुरू झाल्या.' : 'सूचना परवानगी दिली नाही.');
+  }
 
   async function loadData() {
     setError('');
@@ -756,6 +765,10 @@ export default function App() {
       </article>)}
     </section>}
     {profile?.role === 'parent' && <><section><h2>👨‍👩‍👧 पालक विभाग</h2><p>आपले स्वागत आहे, {profile.full_name}</p></section>
+      <section><h2>🔔 सूचना सेटिंग</h2>
+        {'Notification' in window && Notification.permission !== 'granted' && <button type="button" onClick={enableParentNotifications}>ब्राउझर सूचना सुरू करा</button>}
+        <p>बस जवळ आल्यावर अॅप उघडे असल्यास स्क्रीनवर अलर्ट दिसेल.</p>
+      </section>
       <section><h2>🚌 तुमच्या बसचे Live लोकेशन</h2>
         {parentStudents.map(s => {
           const location = latestLocations.find(item => item.bus_id === s.bus_id);
