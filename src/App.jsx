@@ -98,7 +98,7 @@ export default function App() {
       ['शुल्काची नोंद अद्याप उपलब्ध नाही.','No fee record available yet.'],
       ['आपल्या खात्याशी विद्यार्थी जोडलेला नाही. कृपया शाळेशी संपर्क साधा.','No student is linked to your account. Please contact the school.'],
       ['वापरकर्त्याची माहिती उपलब्ध नाही.','User profile is unavailable.'],
-      ['ड्रायव्हर Push Notification','Driver Push Notifications'],['या फोनवर Push Notification सुरू करा','Enable Push Notifications on this phone'],['Push Notification पुन्हा सुरू करा','Enable Push Notifications again'],['पालकांनी विद्यार्थी आज बसने येणार नसल्याची सूचना दिल्यावर या फोनवर लगेच संदेश मिळेल.','Get an instant alert on this phone when a parent reports that a student will not ride the bus today.'],['विद्यार्थी उपस्थिती','Student Attendance'],['बस मध्ये चढला','Boarded the bus'],['बस मधून उतरला','Dropped off'],['अजून उपस्थिती नोंद नाही.','No attendance recorded yet.'],['फेरी सुरू केल्यानंतर उपस्थिती नोंदवता येईल.','Attendance can be marked after starting a trip.'],
+      ['ड्रायव्हर Push Notification','Driver Push Notifications'],['या फोनवर Push Notification सुरू करा','Enable Push Notifications on this phone'],['Push Notification पुन्हा सुरू करा','Enable Push Notifications again'],['पालकांनी विद्यार्थी आज बसने येणार नसल्याची सूचना दिल्यावर या फोनवर लगेच संदेश मिळेल.','Get an instant alert on this phone when a parent reports that a student will not ride the bus today.'],['विद्यार्थी उपस्थिती','Student Attendance'],['बस मध्ये चढला','Boarded the bus'],['बस मधून उतरला','Dropped off'],['शाळेकडे बसमध्ये चढला','Boarded the bus to school'],['शाळेत पोहोचला','Reached school'],['शाळेतून बसमध्ये चढला','Boarded the bus from school'],['घरी पोहोचला','Reached home'],['अजून उपस्थिती नोंद नाही.','No attendance recorded yet.']['फेरी सुरू केल्यानंतर उपस्थिती नोंदवता येईल.','Attendance can be marked after starting a trip.'],
       ['बसचे GPS लोकेशन','Bus GPS Location'],['GPS सुरू आहे — लोकेशन अपडेट होत आहे.','GPS is active — location is updating.'],['GPS परवानगी द्या आणि मोबाईलचे Location सुरू ठेवा.','Allow GPS permission and keep phone Location turned on.'],['तुमच्या बसचे Live लोकेशन','Your Bus Live Location'],['लोकेशन अजून उपलब्ध नाही. चालकाने फेरी सुरू केल्यावर दिसेल.','Location is not available yet. It will appear after the driver starts the trip.'],['नकाशावर पाहा','View on Map'],['बस जवळ येत आहे!','Bus is approaching!'],['बस थांब्यापासून सुमारे ','The bus is about '],[' मीटर अंतरावर आहे.',' meters from the stop.'],['कृपया तयार राहा. हा अंदाजे जवळ येण्याचा अलर्ट आहे.','Please get ready. This is an approximate arrival alert.'],['ठीक आहे','OK'],['शेवटचे अपडेट:','Last update:'],['या बसची फेरी सध्या सुरू नाही.','This bus is not currently on a trip.']
     ];
     const toEnglish = (value) => dictionary.reduce((text, pair) => text.split(pair[0]).join(pair[1]), value);
@@ -370,7 +370,12 @@ export default function App() {
     if (!d.error) setDrivers(d.data || []);
     if (!fr.error) setFeeRecords(fr.data || []);
     if (!fp.error) setFeePayments(fp.data || []);
-    if (!at.error) setAttendanceRecords(at.data || []);
+    if (!at.error) {
+      const tripIds = [...new Set((at.data || []).map(x => x.trip_id).filter(Boolean))];
+      const { data: tripRows } = tripIds.length ? await supabase.from('sb_trips').select('id,direction').in('id', tripIds) : { data: [] };
+      const directionByTrip = new Map((tripRows || []).map(x => [x.id, x.direction]));
+      setAttendanceRecords((at.data || []).map(x => ({...x, trip_direction: directionByTrip.get(x.trip_id) || null})));
+    }
     if (!abs.error) setAdminAbsences(abs.data || []);
     const failed = [b,r,s,d,fr,fp,at,abs].filter(x => x.error).map(x => x.error.message);
     if (failed.length) setError('काही माहिती लोड झाली नाही: ' + [...new Set(failed)].join(' | '));
@@ -403,7 +408,7 @@ export default function App() {
     if (t.data?.[0]) {
       const today = new Date().toLocaleDateString('en-CA');
       const { data: marks, error: markError } = await supabase.from('sb_attendance').select('*').eq('trip_id', t.data[0].id).eq('attendance_date', today);
-      if (markError) setError(markError.message); else setAttendanceRecords(marks || []);
+      if (markError) setError(markError.message); else setAttendanceRecords((marks || []).map(x => ({...x, trip_direction: t.data[0].direction})));
     } else setAttendanceRecords([]);
   }
 
@@ -424,7 +429,11 @@ export default function App() {
     ]);
     if (busResult.error) return setError(busResult.error.message);
     if (attendanceResult.error) return setError(attendanceResult.error.message);
-    setBuses(busResult.data || []); setAttendanceRecords(attendanceResult.data || []);
+    const parentTripIds = [...new Set((attendanceResult.data || []).map(x => x.trip_id).filter(Boolean))];
+    const { data: parentTrips, error: parentTripsError } = parentTripIds.length ? await supabase.from('sb_trips').select('id,direction').in('id', parentTripIds) : { data: [], error: null };
+    if (parentTripsError) return setError(parentTripsError.message);
+    const parentDirectionByTrip = new Map((parentTrips || []).map(x => [x.id, x.direction]));
+    setBuses(busResult.data || []); setAttendanceRecords((attendanceResult.data || []).map(x => ({...x, trip_direction: parentDirectionByTrip.get(x.trip_id) || null})));
     const { data: fr, error: feeError } = await supabase.from('sb_fee_records')
       .select('*').in('student_id', ids).order('created_at', { ascending: false });
     if (feeError) return setError(feeError.message);
@@ -632,7 +641,7 @@ export default function App() {
     if (markError) return setError(markError.message);
     const { data: marks, error: readError } = await supabase.from('sb_attendance').select('*').eq('trip_id', trip.id).eq('attendance_date', today);
     if (readError) return setError(readError.message);
-    setAttendanceRecords(marks || []);
+    setAttendanceRecords((marks || []).map(x => ({...x, trip_direction: trip.direction})));
     setNotice(`${student.full_name} — ${status} नोंदवले.`);
   }
 
@@ -863,12 +872,15 @@ export default function App() {
       <section><h2>👧 विद्यार्थी उपस्थिती</h2>
         {!trip && <p>फेरी सुरू केल्यानंतर उपस्थिती नोंदवता येईल.</p>}
         {trip && students.map(s => {
-          const boarded = attendanceRecords.some(a => a.student_id === s.id && a.status === 'बस मध्ये चढला');
-          const dropped = attendanceRecords.some(a => a.student_id === s.id && a.status === 'बस मधून उतरला');
+          const boardStatus = trip.direction === 'from_school' ? 'शाळेतून बसमध्ये चढला' : 'शाळेकडे बसमध्ये चढला';
+          const arrivalStatus = trip.direction === 'from_school' ? 'घरी पोहोचला' : 'शाळेत पोहोचला';
+          const boarded = attendanceRecords.some(a => a.student_id === s.id && a.status === boardStatus);
+          const arrived = attendanceRecords.some(a => a.student_id === s.id && a.status === arrivalStatus);
           return <article key={s.id}><b>{s.full_name}</b><p>इयत्ता: {s.class_name} | थांबा: {s.pickup_stop || '—'}</p>
-            <p>चढताना: {boarded ? '✅ नोंद झाली' : 'नोंद नाही'}　उतरताना: {dropped ? '✅ नोंद झाली' : 'नोंद नाही'}</p>
-            <div className="header-actions"><button type="button" disabled={boarded} onClick={() => markAttendance(s,'बस मध्ये चढला')}>बस मध्ये चढला</button>
-            <button type="button" className="stop" disabled={dropped} onClick={() => markAttendance(s,'बस मधून उतरला')}>बस मधून उतरला</button></div>
+            <p>{boardStatus}: {boarded ? '✅ नोंद झाली' : 'नोंद नाही'}</p>
+            <p>{arrivalStatus}: {arrived ? '✅ नोंद झाली' : 'नोंद नाही'}</p>
+            <div className="header-actions"><button type="button" disabled={boarded} onClick={() => markAttendance(s,boardStatus)}>{boardStatus}</button>
+            <button type="button" className="stop" disabled={arrived} onClick={() => markAttendance(s,arrivalStatus)}>{arrivalStatus}</button></div>
           </article>;
         })}
       </section>
@@ -884,7 +896,7 @@ export default function App() {
         {adminAbsences.filter(a => !a.is_cancelled).length ? adminAbsences.filter(a => !a.is_cancelled).map(a => <article key={a.id}><b>{students.find(s => s.id === a.student_id)?.full_name || 'विद्यार्थी'}</b><p>तारीख: {a.absence_date} | कारण: {a.reason || 'दिलेली नाही'}</p></article>) : <p>सध्या अनुपस्थितीची सूचना नाही.</p>}
       </section>
       <section><h2>👧 विद्यार्थी उपस्थिती अहवाल</h2>
-        {attendanceRecords.length ? attendanceRecords.map(a => <article key={a.id}><b>{students.find(s => s.id === a.student_id)?.full_name || 'विद्यार्थी'}</b><p>{a.attendance_date} — {a.status}</p></article>) : <p>अजून उपस्थिती नोंद नाही.</p>}
+        {attendanceRecords.length ? attendanceRecords.map(a => <article key={a.id}><b>{students.find(s => s.id === a.student_id)?.full_name || 'विद्यार्थी'}</b><p>{a.attendance_date} — {a.trip_direction === 'from_school' ? 'शाळेतून घरी येताना' : 'शाळेत जाताना'} — {a.status}</p></article>) : <p>अजून उपस्थिती नोंद नाही.</p>}
       </section>
       <section><h2>👋 प्रशासक डॅशबोर्ड</h2><p>आपले स्वागत आहे, {profile.full_name}</p>
         <p>एकूण बसेस: <b>{buses.length}</b>　मार्ग: <b>{routes.length}</b>　विद्यार्थी: <b>{students.length}</b></p>
@@ -1024,7 +1036,7 @@ export default function App() {
       <section><h2>📋 पालक उपस्थिती</h2>
         {parentStudents.map(s => <article key={s.id}><b>{s.full_name}</b>
           {attendanceRecords.filter(a => a.student_id === s.id).length
-            ? attendanceRecords.filter(a => a.student_id === s.id).map(a => <p key={a.id}>{a.attendance_date} — {a.status}</p>)
+            ? attendanceRecords.filter(a => a.student_id === s.id).map(a => <p key={a.id}>{a.attendance_date} — {a.trip_direction === 'from_school' ? 'शाळेतून घरी येताना' : 'शाळेत जाताना'} — {a.status}</p>)
             : <p>अजून उपस्थिती नोंद नाही.</p>}
         </article>)}
       </section>
