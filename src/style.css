@@ -11,3 +11,9 @@ section { background: white; padding: 22px; margin-top: 20px; border-radius: 15p
 article { padding: 12px; margin: 10px 0; background: #eff6ff; border-radius: 10px; }
 .error { color: red; font-weight: bold; }
 @media (max-width: 600px) { main { padding: 12px; } header h1 { font-size: 19px; } }
+
+select { width: 100%; padding: 14px; margin: 10px 0; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 16px; background: white; color: #172554; }
+label { display: block; margin-top: 10px; font-weight: 600; }
+form { display: flex; flex-direction: column; gap: 4px; }
+.success { color: #15803d; font-weight: 700; background: #dcfce7; padding: 12px; border-radius: 10px; }
+section h2 { margin-top: 0; }
