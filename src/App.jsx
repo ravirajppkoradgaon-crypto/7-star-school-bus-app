@@ -119,10 +119,19 @@ export default function App() {
 
   async function addStudent(e) {
     e.preventDefault(); setError(''); setNotice('');
+    const fullName = studentForm.full_name.trim();
+    const className = studentForm.class_name.trim();
+    const parentPhone = studentForm.parent_phone.trim();
+    if (!studentForm.bus_id) return setError('कृपया विद्यार्थ्यासाठी बस निवडा.');
+    const { data: duplicate, error: checkError } = await supabase.from('sb_students')
+      .select('id').eq('full_name', fullName).eq('class_name', className)
+      .eq('parent_phone', parentPhone).limit(1);
+    if (checkError) return setError(checkError.message);
+    if (duplicate?.length) return setError('हीच विद्यार्थी नोंद आधीपासून उपलब्ध आहे. डुप्लिकेट नोंद जोडली जाणार नाही.');
     const { error: saveError } = await supabase.from('sb_students').insert({
-      full_name: studentForm.full_name.trim(), class_name: studentForm.class_name.trim(),
-      bus_id: studentForm.bus_id || null, parent_name: studentForm.parent_name.trim(),
-      parent_phone: studentForm.parent_phone.trim(), pickup_stop: studentForm.pickup_stop.trim(),
+      full_name: fullName, class_name: className,
+      bus_id: studentForm.bus_id, parent_name: studentForm.parent_name.trim(),
+      parent_phone: parentPhone, pickup_stop: studentForm.pickup_stop.trim(),
       active: true
     });
     if (saveError) return setError(saveError.message);
@@ -202,8 +211,8 @@ export default function App() {
           <input placeholder="विद्यार्थ्याचे पूर्ण नाव" value={studentForm.full_name} onChange={e => setStudentForm({...studentForm,full_name:e.target.value})} required />
           <input placeholder="वर्ग (उदा. Nursery, LKG, UKG)" value={studentForm.class_name} onChange={e => setStudentForm({...studentForm,class_name:e.target.value})} />
           <label>बस निवडा</label>
-          <select value={studentForm.bus_id} onChange={e => setStudentForm({...studentForm,bus_id:e.target.value})}>
-            <option value="">बस नंतर निवडा</option>{buses.map(b => <option key={b.id} value={b.id}>{b.bus_name}</option>)}
+          <select value={studentForm.bus_id} onChange={e => setStudentForm({...studentForm,bus_id:e.target.value})} required>
+            <option value="">बस निवडा (आवश्यक)</option>{buses.map(b => <option key={b.id} value={b.id}>{b.bus_name}</option>)}
           </select>
           <input placeholder="पालकांचे नाव" value={studentForm.parent_name} onChange={e => setStudentForm({...studentForm,parent_name:e.target.value})} />
           <input type="tel" maxLength="10" placeholder="पालकांचा मोबाईल नंबर" value={studentForm.parent_phone} onChange={e => setStudentForm({...studentForm,parent_phone:e.target.value})} />
