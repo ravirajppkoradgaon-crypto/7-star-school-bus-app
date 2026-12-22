@@ -499,26 +499,47 @@ export default function App() {
   }
 
   async function loginParentWithPin(e) {
-    e.preventDefault(); setError(''); setNotice('');
+    e.preventDefault();
+    if (pinBusy) return;
+    setError(''); setNotice('');
     const phone = formatParentPhone(parentPhone);
     const pin = parentPin.trim();
     if (!phone) return setError('कृपया योग्य १० अंकी मोबाईल नंबर टाका.');
     if (!/^\d{6}$/.test(pin)) return setError('६ अंकी PIN योग्य टाका.');
     setPinBusy(true);
-    const { data, error: authError } = await supabase.auth.signInAnonymously();
-    if (authError) {
-      setPinBusy(false);
-      return setError('PIN लॉगिन सुरू झाले नाही. Supabase मध्ये Anonymous Sign-ins सुरू करणे आवश्यक आहे.');
-    }
-    const { data: linkedCount, error: pinError } = await supabase.rpc('sb_parent_pin_login', { p_phone: phone, p_pin: pin });
-    setPinBusy(false);
-    if (pinError || Number(linkedCount) < 0) {
+    try {
+      // Clear any stale anonymous session before creating the session for this PIN login.
+      const { error: signOutError } = await supabase.auth.signOut();
+      if (signOutError) throw signOutError;
+      const { data, error: authError } = await supabase.auth.signInAnonymously();
+      if (authError || !data?.session?.user?.id) {
+        throw new Error('PIN लॉगिन सुरू झाले नाही. Supabase मध्ये Anonymous Sign-ins सुरू करणे आवश्यक आहे.');
+      }
+      // Ensure the RPC and the app use exactly the same newly-created user session.
+      const { data: currentSessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || currentSessionData?.session?.user?.id !== data.session.user.id) {
+        throw new Error('सुरक्षित लॉगिन सत्र जुळले नाही. कृपया पुन्हा प्रयत्न करा.');
+      }
+      const { data: linkedCount, error: pinError } = await supabase.rpc('sb_parent_pin_login', { p_phone: phone, p_pin: pin });
+      if (pinError || Number(linkedCount) <= 0) {
+        await supabase.auth.signOut();
+        throw new Error(pinError?.message || 'या मोबाईल नंबरशी सक्रिय विद्यार्थी जोडलेला आढळला नाही. शाळेशी संपर्क साधा.');
+      }
+      const { data: linkedStudents, error: verifyError } = await supabase
+        .from('sb_students').select('id').eq('parent_user_id', data.session.user.id);
+      if (verifyError || !linkedStudents?.length) {
+        await supabase.auth.signOut();
+        throw new Error(verifyError?.message || 'पालक खाते तयार झाले, पण विद्यार्थी जोडणी तपासता आली नाही. पुन्हा लॉगिन करा.');
+      }
+      setSession({ ...data.session });
+      setParentPin('');
+      setNotice('पालक लॉगिन यशस्वी झाले.');
+    } catch (err) {
       await supabase.auth.signOut();
-      return setError(pinError?.message || 'मोबाईल नंबर किंवा PIN चुकीचा आहे. ५ चुकीच्या प्रयत्नांनंतर १५ मिनिटे थांबावे लागेल.');
+      setError(err?.message || 'पालक लॉगिन करताना त्रुटी आली. कृपया पुन्हा प्रयत्न करा.');
+    } finally {
+      setPinBusy(false);
     }
-    setSession({ ...data.session });
-    setParentPin('');
-    setNotice(Number(linkedCount) > 0 ? 'पालक लॉगिन यशस्वी झाले.' : 'पालक लॉगिन यशस्वी झाले.');
   }
 
   async function setParentPinForStudent(student) {
