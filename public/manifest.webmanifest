@@ -1,0 +1,18 @@
+{
+  "name": "७ स्टार प्रीस्कूल बस",
+  "short_name": "७ स्टार बस",
+  "description": "७ स्टार प्रीस्कूल बस व्यवस्थापन आणि पालकांसाठी Live Bus Updates",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7ff",
+  "theme_color": "#172554",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
