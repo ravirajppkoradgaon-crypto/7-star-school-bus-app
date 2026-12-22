@@ -518,7 +518,7 @@ export default function App() {
         {parentStudents.map(s => {
           const location = latestLocations.find(item => item.bus_id === s.bus_id);
           return <article key={s.id}><b>{s.full_name}</b><p>बस: {buses.find(b => b.id === s.bus_id)?.bus_name || 'नेमलेली बस'}</p>
-            {location ? <><p>शेवटचे अपडेट: {new Date(location.recorded_at).toLocaleString('mr-IN')}</p><p><a href={\x60https://www.google.com/maps?q=\x24{location.latitude},\x24{location.longitude}\x60} target="_blank" rel="noreferrer">📍 नकाशावर पाहा</a></p></> : <p>लोकेशन अजून उपलब्ध नाही. चालकाने फेरी सुरू केल्यावर दिसेल.</p>}
+            {location ? <><p>शेवटचे अपडेट: {new Date(location.recorded_at).toLocaleString("mr-IN")}</p><p><a href={"https://www.google.com/maps?q=" + location.latitude + "," + location.longitude} target="_blank" rel="noreferrer">📍 नकाशावर पाहा</a></p></> : <p>लोकेशन अजून उपलब्ध नाही. चालकाने फेरी सुरू केल्यावर दिसेल.</p>}
           </article>;
         })}
         {!parentStudents.length && <p>आपल्या खात्याशी विद्यार्थी जोडलेला नाही. कृपया शाळेशी संपर्क साधा.</p>}
