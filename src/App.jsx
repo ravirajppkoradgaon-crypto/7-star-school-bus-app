@@ -324,8 +324,9 @@ export default function App() {
       setPushEnabled(true);
       setNotice('या फोनवर बसच्या Push Notifications सुरू झाल्या. ॲप बंद असतानाही सूचना येऊ शकते.');
     } catch (pushError) {
-      console.error(pushError);
-      setError('Push Notification सुरू झाली नाही. इंटरनेट, Browser Permission आणि पुन्हा प्रयत्न तपासा.');
+      console.error('Push subscription error:', pushError);
+      const detail = pushError?.message || pushError?.name || 'अज्ञात त्रुटी';
+      setError('Push Notification सुरू झाली नाही: ' + detail + '. Browser Permission आणि Internet तपासा.');
     }
   }
 
