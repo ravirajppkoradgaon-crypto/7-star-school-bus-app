@@ -733,6 +733,94 @@ export default function App() {
     setNotice('मार्ग यशस्वीपणे जोडला.'); await loadAdminData();
   }
 
+  // Admin self-service editing and deletion for records entered in the dashboard.
+  async function editStudentRecord(s) {
+    const full_name = window.prompt('विद्यार्थ्याचे नाव', s.full_name || ''); if (full_name === null) return;
+    const class_name = window.prompt('वर्ग', s.class_name || ''); if (class_name === null) return;
+    const parent_name = window.prompt('पालकांचे नाव', s.parent_name || ''); if (parent_name === null) return;
+    const pickup_stop = window.prompt('बस थांबा', s.pickup_stop || ''); if (pickup_stop === null) return;
+    const monthly = window.prompt('मासिक फी (₹)', String(s.monthly_fee ?? 0)); if (monthly === null) return;
+    const bus_id = window.prompt('बसचे नाव निवडा — उपलब्ध बस: ' + buses.map(b => b.bus_name + ' [' + b.id + ']').join(' | ') + '\nसध्याचा बस ID: ' + (s.bus_id || ''), s.bus_id || '');
+    if (bus_id === null) return;
+    const chosenBus = buses.find(b => b.id === bus_id.trim());
+    if (bus_id.trim() && !chosenBus) return setError('दिलेला बस ID यादीत सापडला नाही.');
+    const fee = Number(monthly); if (!Number.isFinite(fee) || fee < 0) return setError('मासिक फी योग्य टाका.');
+    const { error: e } = await supabase.from('sb_students').update({full_name:full_name.trim(),class_name:class_name.trim(),parent_name:parent_name.trim(),pickup_stop:pickup_stop.trim(),monthly_fee:fee,bus_id:bus_id.trim() || null}).eq('id',s.id);
+    if (e) return setError(e.message);
+    setNotice('विद्यार्थ्याची माहिती अपडेट झाली. पालकांचा मोबाईल/PIN बदलण्यासाठी स्वतंत्र सुरक्षित प्रक्रिया आवश्यक आहे.');
+    await loadAdminData();
+  }
+
+  async function editBusRecord(b) {
+    const bus_name=window.prompt('बसचे नाव',b.bus_name||''); if(bus_name===null)return;
+    const registration_no=window.prompt('गाडी क्रमांक',b.registration_no||''); if(registration_no===null)return;
+    const capacity=window.prompt('बसची क्षमता',String(b.capacity||'')); if(capacity===null)return;
+    const driver_user_id=window.prompt('चालक User ID (रिकामे ठेवल्यास चालक नेमणूक रद्द)\nउपलब्ध: '+drivers.map(d=>d.full_name+' ['+d.user_id+']').join(' | '),b.driver_user_id||''); if(driver_user_id===null)return;
+    const driver=drivers.find(d=>d.user_id===driver_user_id.trim());
+    if(driver_user_id.trim()&&!driver)return setError('दिलेला चालक उपलब्ध नाही.');
+    const {error:e}=await supabase.from('sb_buses').update({bus_name:bus_name.trim(),registration_no:registration_no.trim().toUpperCase(),capacity:Number(capacity)||null,driver_user_id:driver?.user_id||null,driver_name:driver?.full_name||null,driver_phone:driver?.phone||null}).eq('id',b.id);
+    if(e)return setError(e.message); setNotice('बस माहिती अपडेट झाली.'); await loadAdminData();
+  }
+  async function deleteBusRecord(b) {
+    if(!window.confirm(b.bus_name+' ही बस कायमची हटवायची? या बसशी संबंधित ट्रिप/लोकेशन हटतील आणि विद्यार्थ्यांची बस नेमणूक रिकामी होईल.'))return;
+    const {error:e}=await supabase.from('sb_buses').delete().eq('id',b.id);
+    if(e)return setError(e.message); setNotice('बस हटवली.'); await loadAdminData();
+  }
+  async function editRouteRecord(r) {
+    const route_name=window.prompt('मार्गाचे नाव',r.route_name||''); if(route_name===null)return;
+    const details=window.prompt('मार्गाची माहिती',r.details||''); if(details===null)return;
+    const stops=window.prompt('थांबे (स्वल्पविरामाने वेगळे)',(r.stops||[]).map(x=>typeof x==='string'?x:x.name||x.stop).join(', ')); if(stops===null)return;
+    const bus_id=window.prompt('बस ID (रिकामे = बस नाही)\nउपलब्ध: '+buses.map(b=>b.bus_name+' ['+b.id+']').join(' | '),r.bus_id||''); if(bus_id===null)return;
+    if(bus_id.trim()&&!buses.some(b=>b.id===bus_id.trim()))return setError('दिलेली बस सापडली नाही.');
+    const direction=window.prompt('दिशा: to_school किंवा from_school',r.direction||'to_school'); if(direction===null)return;
+    if(!['to_school','from_school'].includes(direction.trim()))return setError('दिशा to_school किंवा from_school असावी.');
+    const {error:e}=await supabase.from('sb_routes').update({route_name:route_name.trim(),details:details.trim(),stops:stops.split(',').map(x=>x.trim()).filter(Boolean),bus_id:bus_id.trim()||null,direction:direction.trim()}).eq('id',r.id);
+    if(e)return setError(e.message); setNotice('मार्ग अपडेट झाला.'); await loadAdminData();
+  }
+  async function deleteRouteRecord(r) {
+    if(!window.confirm(r.route_name+' हा मार्ग कायमचा हटवायचा?'))return;
+    const {error:e}=await supabase.from('sb_routes').delete().eq('id',r.id);
+    if(e)return setError(e.message); setNotice('मार्ग हटवला.'); await loadAdminData();
+  }
+  async function editFeeRecord(f) {
+    const total=window.prompt('एकूण फी (₹)',String(f.total_fee)); if(total===null)return;
+    const due=window.prompt('अंतिम तारीख (YYYY-MM-DD; रिकामी चालेल)',f.due_date||''); if(due===null)return;
+    const notes=window.prompt('शेरा',f.notes||''); if(notes===null)return;
+    const amount=Number(total); if(!Number.isFinite(amount)||amount<0)return setError('फी योग्य टाका.');
+    const {error:e}=await supabase.from('sb_fee_records').update({total_fee:amount,due_date:due.trim()||null,notes:notes.trim(),updated_at:new Date().toISOString()}).eq('id',f.id);
+    if(e)return setError(e.message); setNotice('फी नोंद अपडेट झाली.'); await loadAdminData();
+  }
+  async function deleteFeeRecord(f) {
+    if(!window.confirm('ही फी नोंद आणि तिच्या सर्व पेमेंट नोंदी कायमच्या हटवायच्या?'))return;
+    const {error:e}=await supabase.from('sb_fee_records').delete().eq('id',f.id);
+    if(e)return setError(e.message); setNotice('फी नोंद हटवली.'); await loadAdminData();
+  }
+  async function editPaymentRecord(p) {
+    const amount=window.prompt('जमा रक्कम (₹)',String(p.amount)); if(amount===null)return;
+    const date=window.prompt('जमा तारीख (YYYY-MM-DD)',p.payment_date||''); if(date===null)return;
+    const mode=window.prompt('पेमेंट प्रकार',p.payment_mode||'रोख'); if(mode===null)return;
+    const note=window.prompt('पावती क्रमांक / शेरा',p.receipt_note||''); if(note===null)return;
+    const value=Number(amount); if(!Number.isFinite(value)||value<=0)return setError('जमा रक्कम योग्य टाका.');
+    const {error:e}=await supabase.from('sb_fee_payments').update({amount:value,payment_date:date,payment_mode:mode.trim(),receipt_note:note.trim()}).eq('id',p.id);
+    if(e)return setError(e.message); setNotice('पेमेंट नोंद अपडेट झाली.'); await loadAdminData();
+  }
+  async function deletePaymentRecord(p) {
+    if(!window.confirm('ही फी जमा नोंद कायमची हटवायची?'))return;
+    const {error:e}=await supabase.from('sb_fee_payments').delete().eq('id',p.id);
+    if(e)return setError(e.message); setNotice('पेमेंट नोंद हटवली.'); await loadAdminData();
+  }
+  async function editNoticeRecord(n) {
+    const title=window.prompt('सूचनेचे शीर्षक',n.title||''); if(title===null)return;
+    const message=window.prompt('सूचना संदेश',n.message||''); if(message===null)return;
+    const {error:e}=await supabase.from('sb_school_notices').update({title:title.trim(),message:message.trim()}).eq('id',n.id);
+    if(e)return setError(e.message); setNotice('सूचना अपडेट झाली.'); await loadAdminData();
+  }
+  async function deleteNoticeRecord(n) {
+    if(!window.confirm('ही सूचना कायमची हटवायची?'))return;
+    const {error:e}=await supabase.from('sb_school_notices').delete().eq('id',n.id);
+    if(e)return setError(e.message); setNotice('सूचना हटवली.'); await loadAdminData();
+  }
+
   async function cancelStudent(id) {
     if (!window.confirm('या विद्यार्थ्याचे प्रवेश रद्द करायचे आहेत का? नोंद जतन राहील.')) return;
     setError(''); setNotice('');
@@ -952,7 +1040,7 @@ export default function App() {
           <button type="submit" disabled={noticeBusy}>{noticeBusy ? 'प्रकाशित करत आहे...' : '📢 पालकांना सूचना प्रकाशित करा'}</button>
         </form>
         <h3>प्रकाशित सूचना</h3>
-        {schoolNotices.length ? schoolNotices.map(n => <article key={n.id}><b>{n.title}</b><p>{n.message || '—'}</p><p>प्रकार: {n.notice_type} | {n.target_type === 'all' ? 'सर्व' : n.target_type === 'bus' ? (buses.find(b => b.id === n.target_bus_id)?.bus_name || 'विशिष्ट बस') : (routes.find(r => r.id === n.target_route_id)?.route_name || 'विशिष्ट रूट')}</p>{n.is_active && <button type="button" className="stop" onClick={() => deactivateSchoolNotice(n.id)}>सूचना बंद करा</button>}</article>) : <p>अजून कोणतीही सूचना नाही.</p>}
+        {schoolNotices.length ? schoolNotices.map(n => <article key={n.id}><b>{n.title}</b><p>{n.message || '—'}</p><div className="header-actions"><button type="button" onClick={() => editNoticeRecord(n)}>✏️ दुरुस्त करा</button><button type="button" className="stop" onClick={() => deleteNoticeRecord(n)}>🗑️ डिलीट</button></div><p>प्रकार: {n.notice_type} | {n.target_type === 'all' ? 'सर्व' : n.target_type === 'bus' ? (buses.find(b => b.id === n.target_bus_id)?.bus_name || 'विशिष्ट बस') : (routes.find(r => r.id === n.target_route_id)?.route_name || 'विशिष्ट रूट')}</p>{n.is_active && <button type="button" className="stop" onClick={() => deactivateSchoolNotice(n.id)}>सूचना बंद करा</button>}</article>) : <p>अजून कोणतीही सूचना नाही.</p>}
       </section>
       <section><h2>🔔 पालक Push Notification सेटिंग</h2>
         <p>सुरक्षित VAPID Keys सर्व्हरवर तयार होतील आणि Private Key Supabase Vault मध्येच राहील.</p>
@@ -1001,8 +1089,8 @@ export default function App() {
         {feeRecords.map(f => { const student = students.find(s => s.id === f.student_id); return <article key={f.id}>
           <b>{student?.full_name || 'विद्यार्थी'} - {f.academic_year}</b>
           <p>महिन्याची फी: ₹{Number(f.total_fee).toLocaleString('en-IN')} | जमा: ₹{paidForFee(f.id).toLocaleString('en-IN')} | बाकी: <b>₹{balanceForFee(f).toLocaleString('en-IN')}</b></p>
-          <p>अंतिम तारीख: {f.due_date || 'निश्चित नाही'}</p>
-          {feePayments.filter(p => p.fee_record_id === f.id).map(p => <p key={p.id}>जमा: ₹{Number(p.amount).toLocaleString('en-IN')} — {p.payment_date} <button type="button" onClick={() => printFeeReceipt(p,f,student)}>पावती प्रिंट / PDF</button></p>)}
+          <p>अंतिम तारीख: {f.due_date || 'निश्चित नाही'}</p><div className="header-actions"><button type="button" onClick={() => editFeeRecord(f)}>✏️ फी दुरुस्त करा</button><button type="button" className="stop" onClick={() => deleteFeeRecord(f)}>🗑️ फी डिलीट</button></div>
+          {feePayments.filter(p => p.fee_record_id === f.id).map(p => <p key={p.id}>जमा: ₹{Number(p.amount).toLocaleString('en-IN')} — {p.payment_date} <button type="button" onClick={() => printFeeReceipt(p,f,student)}>पावती प्रिंट / PDF</button> <button type="button" onClick={() => editPaymentRecord(p)}>✏️ दुरुस्त</button> <button type="button" className="stop" onClick={() => deletePaymentRecord(p)}>🗑️ डिलीट</button></p>)}
           {balanceForFee(f) > 0 && student && <button type="button" onClick={() => sendFeeReminder(student,f)}>पालकांना व्हॉट्सॲप स्मरणसंदेश पाठवा</button>}
         </article>; })}
       </section>
@@ -1019,7 +1107,7 @@ export default function App() {
           <input type="number" min="1" placeholder="बसची विद्यार्थी क्षमता" value={busForm.capacity} onChange={e => setBusForm({...busForm,capacity:e.target.value})} />
           <button type="submit">+ बस समाविष्ट करा</button>
         </form>
-        {buses.map(b => <article key={b.id}><b>{b.bus_name}</b><p>क्रमांक: {b.registration_no} | चालक: {b.driver_name || 'नेमणूक केलेली नाही'} | क्षमता: {b.capacity || '—'}</p></article>)}
+        {buses.map(b => <article key={b.id}><b>{b.bus_name}</b><p>क्रमांक: {b.registration_no} | चालक: {b.driver_name || 'नेमणूक केलेली नाही'} | क्षमता: {b.capacity || '—'}</p><div className="header-actions"><button type="button" onClick={() => editBusRecord(b)}>✏️ दुरुस्त करा</button><button type="button" className="stop" onClick={() => deleteBusRecord(b)}>🗑️ डिलीट</button></div></article>)}
       </section>
 
       <section><h2>🗺️ बस मार्ग व्यवस्थापन</h2>
@@ -1034,7 +1122,7 @@ export default function App() {
           <input placeholder="थांब्यांची नावे (स्वल्पविरामाने वेगळी लिहा)" value={routeForm.stops} onChange={e => setRouteForm({...routeForm,stops:e.target.value})} />
           <button type="submit">+ मार्ग समाविष्ट करा</button>
         </form>
-        {routes.map(r => <article key={r.id}><b>{r.route_name}</b><p>{r.direction === 'from_school' ? 'शाळेतून घरी (दुपारी)' : 'शाळेत जाताना (सकाळ)'}</p><p>{r.details}</p><p>थांबे: {(r.stops || []).map(x => typeof x === 'string' ? x : x.name || x.stop).join(', ')}</p></article>)}
+        {routes.map(r => <article key={r.id}><b>{r.route_name}</b><p>{r.direction === 'from_school' ? 'शाळेतून घरी (दुपारी)' : 'शाळेत जाताना (सकाळ)'}</p><p>{r.details}</p><p>थांबे: {(r.stops || []).map(x => typeof x === 'string' ? x : x.name || x.stop).join(', ')}</p><div className="header-actions"><button type="button" onClick={() => editRouteRecord(r)}>✏️ दुरुस्त करा</button><button type="button" className="stop" onClick={() => deleteRouteRecord(r)}>🗑️ डिलीट</button></div></article>)}
       </section>
 
       <section><h2>👧 विद्यार्थी नोंदणी व व्यवस्थापन</h2>
@@ -1058,7 +1146,7 @@ export default function App() {
           <button type="button" onClick={() => captureCurrentGps((latitude, longitude) => setStudentForm(current => ({...current,drop_latitude:String(latitude),drop_longitude:String(longitude)})))}>📍 सध्याचे ठिकाण Drop म्हणून घ्या</button>
           <button type="submit">+ विद्यार्थी नोंदवा</button>
         </form>
-        {students.map(s => <article key={s.id}><b>{s.full_name}</b><p>इयत्ता: {s.class_name || '—'} | बस: {buses.find(b => b.id === s.bus_id)?.bus_name || 'नेमणूक केलेली नाही'}</p><p>पालक: {s.parent_name || '—'} | मोबाईल: {s.parent_phone || '—'} | थांबा: {s.pickup_stop || '—'}</p><p>मासिक फी: ₹{Number(s.monthly_fee || 0).toLocaleString('en-IN')}</p><details><summary>📍 Pickup / Drop GPS ठिकाण सेट करा</summary><form onSubmit={e => { e.preventDefault(); updateStudentStopCoordinates(s.id, e.currentTarget); }}><label>Pickup Latitude</label><input name="pickup_latitude" type="number" step="any" defaultValue={s.pickup_latitude ?? ''} placeholder="उदा. 19.123456" /><label>Pickup Longitude</label><input name="pickup_longitude" type="number" step="any" defaultValue={s.pickup_longitude ?? ''} placeholder="उदा. 74.123456" /><button type="button" onClick={e => fillStopGpsInForm(e.currentTarget,'pickup')}>📍 सध्याचे ठिकाण Pickup म्हणून घ्या</button><label>Drop Latitude</label><input name="drop_latitude" type="number" step="any" defaultValue={s.drop_latitude ?? ''} placeholder="उदा. 19.123456" /><label>Drop Longitude</label><input name="drop_longitude" type="number" step="any" defaultValue={s.drop_longitude ?? ''} placeholder="उदा. 74.123456" /><button type="button" onClick={e => fillStopGpsInForm(e.currentTarget,'drop')}>📍 सध्याचे ठिकाण Drop म्हणून घ्या</button><button type="submit">GPS ठिकाण जतन करा</button></form></details><form onSubmit={e => { e.preventDefault(); updateStudentMonthlyFee(s.id, e.currentTarget.elements.monthly_fee.value); }}><input name="monthly_fee" type="number" min="0" step="0.01" defaultValue={s.monthly_fee || 0} placeholder="मासिक फी (₹)" required /><button type="submit">मासिक फी अपडेट करा</button></form>{s.active && <form onSubmit={e => { e.preventDefault(); setParentPinForStudent(s); }}><input type="password" inputMode="numeric" maxLength="6" placeholder="पालकांचा ६ अंकी PIN" value={pinInputs[s.id] || ''} onChange={e => setPinInputs(current => ({...current,[s.id]:e.target.value.replace(/\D/g,'').slice(0,6)}))} required /><button type="submit">PIN सेट / बदल करा</button></form>}<p>प्रवेश स्थिती: {s.active ? 'प्रवेश सुरू' : 'प्रवेश रद्द'}</p>{s.active && <button type="button" className="stop" onClick={() => cancelStudent(s.id)}>प्रवेश रद्द करा</button>} <button type="button" onClick={() => deleteStudent(s.id)}>नोंद कायमची पुसून टाका</button></article>)}
+        {students.map(s => <article key={s.id}><b>{s.full_name}</b><div className="header-actions"><button type="button" onClick={() => editStudentRecord(s)}>✏️ माहिती दुरुस्त करा</button><button type="button" className="stop" onClick={() => deleteStudent(s.id)}>🗑️ कायमचे डिलीट</button></div><p>इयत्ता: {s.class_name || '—'} | बस: {buses.find(b => b.id === s.bus_id)?.bus_name || 'नेमणूक केलेली नाही'}</p><p>पालक: {s.parent_name || '—'} | मोबाईल: {s.parent_phone || '—'} | थांबा: {s.pickup_stop || '—'}</p><p>मासिक फी: ₹{Number(s.monthly_fee || 0).toLocaleString('en-IN')}</p><details><summary>📍 Pickup / Drop GPS ठिकाण सेट करा</summary><form onSubmit={e => { e.preventDefault(); updateStudentStopCoordinates(s.id, e.currentTarget); }}><label>Pickup Latitude</label><input name="pickup_latitude" type="number" step="any" defaultValue={s.pickup_latitude ?? ''} placeholder="उदा. 19.123456" /><label>Pickup Longitude</label><input name="pickup_longitude" type="number" step="any" defaultValue={s.pickup_longitude ?? ''} placeholder="उदा. 74.123456" /><button type="button" onClick={e => fillStopGpsInForm(e.currentTarget,'pickup')}>📍 सध्याचे ठिकाण Pickup म्हणून घ्या</button><label>Drop Latitude</label><input name="drop_latitude" type="number" step="any" defaultValue={s.drop_latitude ?? ''} placeholder="उदा. 19.123456" /><label>Drop Longitude</label><input name="drop_longitude" type="number" step="any" defaultValue={s.drop_longitude ?? ''} placeholder="उदा. 74.123456" /><button type="button" onClick={e => fillStopGpsInForm(e.currentTarget,'drop')}>📍 सध्याचे ठिकाण Drop म्हणून घ्या</button><button type="submit">GPS ठिकाण जतन करा</button></form></details><form onSubmit={e => { e.preventDefault(); updateStudentMonthlyFee(s.id, e.currentTarget.elements.monthly_fee.value); }}><input name="monthly_fee" type="number" min="0" step="0.01" defaultValue={s.monthly_fee || 0} placeholder="मासिक फी (₹)" required /><button type="submit">मासिक फी अपडेट करा</button></form>{s.active && <form onSubmit={e => { e.preventDefault(); setParentPinForStudent(s); }}><input type="password" inputMode="numeric" maxLength="6" placeholder="पालकांचा ६ अंकी PIN" value={pinInputs[s.id] || ''} onChange={e => setPinInputs(current => ({...current,[s.id]:e.target.value.replace(/\D/g,'').slice(0,6)}))} required /><button type="submit">PIN सेट / बदल करा</button></form>}<p>प्रवेश स्थिती: {s.active ? 'प्रवेश सुरू' : 'प्रवेश रद्द'}</p>{s.active && <button type="button" className="stop" onClick={() => cancelStudent(s.id)}>प्रवेश रद्द करा</button>} <button type="button" onClick={() => deleteStudent(s.id)}>नोंद कायमची पुसून टाका</button></article>)}
       </section>
     </>}
 
