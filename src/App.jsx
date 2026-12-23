@@ -609,17 +609,20 @@ export default function App() {
     if (noticeForm.target_type === 'route' && !noticeForm.target_route_id) return setError('कृपया मार्ग निवडा.');
     setNoticeBusy(true); setError(''); setNotice('');
     const expiresAt = noticeForm.expires_hours === '0' ? null : new Date(Date.now() + Number(noticeForm.expires_hours) * 3600000).toISOString();
-    const { error: saveError } = await supabase.from('sb_school_notices').insert({
+    const { data: savedNotice, error: saveError } = await supabase.from('sb_school_notices').insert({
       notice_type: noticeForm.notice_type, title, message: noticeForm.message.trim(),
       delay_minutes: noticeForm.notice_type === 'bus_delay' ? Number(noticeForm.delay_minutes || 0) || null : null,
       target_type: noticeForm.target_type,
       target_bus_id: noticeForm.target_type === 'bus' ? noticeForm.target_bus_id : null,
       target_route_id: noticeForm.target_type === 'route' ? noticeForm.target_route_id : null,
       expires_at: expiresAt, created_by: session.user.id
-    });
+    }).select('id').single();
+    if (saveError) { setNoticeBusy(false); return setError('सूचना जतन झाली नाही: ' + saveError.message); }
+    const { data: pushResult, error: pushError } = await supabase.functions.invoke('notify-school-notice', { body: { notice_id: savedNotice.id } });
     setNoticeBusy(false);
-    if (saveError) return setError('सूचना जतन झाली नाही: ' + saveError.message);
-    setNotice('सूचना ॲपमध्ये पालकांना दाखवण्यासाठी प्रकाशित झाली. Push सूचना पाठवण्याची चाचणी अजून बाकी आहे.');
+    if (pushError) setNotice('सूचना Dashboard वर प्रकाशित झाली; पण Push पाठवताना त्रुटी आली. पालकांनी फोनवर Push सुरू केले आहे का ते तपासा.');
+    else if (Number(pushResult?.sent || 0) > 0) setNotice('सूचना Dashboard वर प्रकाशित झाली आणि ' + pushResult.sent + ' फोनवर Push Notification पाठवली.');
+    else setNotice('सूचना Dashboard वर प्रकाशित झाली. सध्या निवडलेल्या पालकांचे Push सुरू असलेले फोन उपलब्ध नाहीत.');
     setNoticeForm({ notice_type: 'bus_delay', title: '', message: '', delay_minutes: '20', target_type: 'all', target_bus_id: '', target_route_id: '', expires_hours: '24' });
     await loadAdminData();
   }
