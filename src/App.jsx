@@ -1056,6 +1056,14 @@ export default function App() {
   }
 
   return <main>
+    <style>{`
+      .quick-tiles-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:16px auto 24px;width:100%;max-width:1120px;align-items:stretch}
+      .quick-tile{width:100%;min-height:124px;border:1px solid rgba(30,64,175,.12);border-radius:20px;color:#172554;padding:14px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;box-shadow:0 5px 16px rgba(15,23,42,.09);font-weight:800;font-size:15px;line-height:1.35;text-align:center;cursor:pointer;overflow-wrap:anywhere;transition:transform .16s ease,box-shadow .16s ease}
+      .quick-tile:active{transform:scale(.98)}
+      .quick-tile-icon{font-size:30px;line-height:1.1}
+      .quick-tile-label{display:block;text-align:center}
+      @media(max-width:480px){.quick-tiles-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 20px}.quick-tile{min-height:116px;padding:12px 8px;border-radius:16px;font-size:14px}.quick-tile-icon{font-size:27px}}
+    `}</style>
     <header><h1>⭐ ७ स्टार प्रीस्कूल बस</h1><div className="header-actions"><select aria-label="Language" value={language} onChange={e => setLanguage(e.target.value)}><option value="en">English</option><option value="mr">मराठी</option></select><button type="button" onClick={logoutApp}>बाहेर पडा</button></div></header>
     {error && <p className="error">{error}</p>}
     {notice && <p className="success">{notice}</p>}
