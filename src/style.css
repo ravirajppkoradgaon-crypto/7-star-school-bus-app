@@ -294,3 +294,25 @@ header .header-actions select option { color: #172554; background: #fff; }
 }
 .login-method form { display: flex; flex-direction: column; gap: 10px; }
 .login-method form button { width: 100%; }
+
+/* Branded preschool login inspired by the approved 7 Star visual concepts */
+.login-showcase{position:relative;width:min(920px,calc(100% - 28px));margin:3vh auto;padding:30px 34px 34px;overflow:hidden;text-align:center;background:linear-gradient(145deg,#e9f7ff 0%,#fff 48%,#fff4d9 100%);border:3px solid #fff;border-radius:30px;box-shadow:0 24px 70px rgba(24,54,120,.18)}
+.login-showcase:before,.login-showcase:after{content:'★  ✦  ★';position:absolute;color:rgba(242,177,38,.35);font-size:34px;letter-spacing:12px;pointer-events:none}
+.login-showcase:before{top:20px;left:18px}.login-showcase:after{right:18px;bottom:14px}
+.login-topbar{display:flex;justify-content:flex-end;position:relative;z-index:1}
+.login-topbar .language-picker{margin:0}
+.login-brand{display:flex;align-items:center;justify-content:center;gap:18px;margin:8px auto 12px;position:relative;z-index:1}
+.login-brand img{width:116px;height:116px;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(26,50,100,.13))}
+.login-brand h1{margin:0;color:#2449a8;font-family:'Nunito','Hind Siliguri',sans-serif;font-size:clamp(28px,5vw,44px);font-weight:1000;line-height:1.05;letter-spacing:-1px}
+.login-brand h1 span{color:#e33d4e}
+.login-brand p{display:inline-block;margin:9px 0 0;padding:8px 17px;border-radius:999px;background:#ffcf45;color:#27376d;font-size:14px;font-weight:900}
+.login-slogan{margin:10px 0 18px;color:#1d438e;font-size:17px;font-weight:700;line-height:1.5}
+.login-slogan strong{color:#e13f50}
+.login-showcase>h2{margin:0 0 18px;color:#64749a;font-size:16px;font-weight:800}
+.login-showcase .login-method{position:relative;z-index:1;max-width:620px;margin:12px auto;padding:20px 22px;background:rgba(255,255,255,.94);border:1px solid #dbe7ff;border-radius:20px;box-shadow:0 8px 24px rgba(37,67,135,.08);text-align:left}
+.login-showcase .login-method h3{font-size:17px}
+.login-showcase .login-method input{background:#f7faff;border-radius:13px;padding:14px 16px}
+.login-showcase .login-method button{min-height:48px;border-radius:14px;background:linear-gradient(110deg,#3478e5,#203d9b);font-size:16px}
+.login-showcase .parent-login{background:linear-gradient(135deg,#f2f7ff,#fff);border-color:#d4e1ff}
+.login-showcase .login-divider{max-width:620px;margin:17px auto}
+@media(max-width:600px){.login-showcase{margin:12px auto;padding:20px 15px 25px;border-radius:22px}.login-brand{gap:10px}.login-brand img{width:78px;height:78px}.login-brand h1{font-size:25px}.login-brand p{font-size:10px;padding:6px 9px}.login-slogan{font-size:14px}.login-showcase .login-method{padding:16px 13px}.login-showcase:before,.login-showcase:after{font-size:22px;letter-spacing:5px}}
