@@ -1001,6 +1001,9 @@ export default function App() {
     await loadAdminData();
   }
 
+  const jumpToSection = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const quickTiles = (items) => <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(135px,1fr))',gap:12,margin:'14px 0 20px'}}>{items.map(item => <button key={item.id} type="button" onClick={() => jumpToSection(item.id)} style={{minHeight:104,border:'1px solid #dbeafe',borderRadius:18,background:item.bg,color:'#172554',padding:14,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:8,boxShadow:'0 4px 12px rgba(15,23,42,.08)',fontWeight:800,fontSize:15}}><span style={{fontSize:27}}>{item.icon}</span><span style={{textAlign:'center'}}>{item.label}</span></button>)}</div>;
+
   if (sessionLoading) return <div className="login"><h1>⭐ ७ स्टार प्रीस्कूल बस</h1><p>तुमचे लॉगिन तपासत आहोत...</p></div>;
 
   if (!session) return <div className="login">
@@ -1057,30 +1060,30 @@ export default function App() {
     {error && <p className="error">{error}</p>}
     {notice && <p className="success">{notice}</p>}
 
-    {profile?.role === 'driver' && <>{schoolNotices.filter(n => n.is_active && (!n.expires_at || new Date(n.expires_at) > new Date()) && (n.target_type === 'all' || (n.target_type === 'bus' && n.target_bus_id === bus?.id) || (n.target_type === 'route' && busRoutes.some(r => r.id === n.target_route_id)))).length > 0 && <section><h2>📢 शाळा व बस सूचना</h2>{schoolNotices.filter(n => n.is_active && (!n.expires_at || new Date(n.expires_at) > new Date()) && (n.target_type === 'all' || (n.target_type === 'bus' && n.target_bus_id === bus?.id) || (n.target_type === 'route' && busRoutes.some(r => r.id === n.target_route_id)))).map(n => <article key={n.id}><b>{n.title}</b><p>{n.message}</p></article>)}</section>}
-      <section><h2>🔔 ड्रायव्हर Push Notification</h2>
+    {profile?.role === 'driver' && <>{quickTiles([{id:'driver-bus',icon:'🚌',label:'माझी बस',bg:'#dff4ff'},{id:'driver-route',icon:'🗺️',label:'बस मार्ग',bg:'#e8e5ff'},{id:'driver-trip',icon:'🚦',label:'फेरी सुरू / बंद',bg:'#fff0d6'},{id:'driver-students',icon:'👧',label:'विद्यार्थी',bg:'#dcfce7'},{id:'driver-attendance',icon:'📋',label:'उपस्थिती',bg:'#f3e8ff'},{id:'driver-absence',icon:'🚫',label:'अनुपस्थिती',bg:'#ffe4e6'},{id:'driver-notices',icon:'📢',label:'शाळेच्या सूचना',bg:'#fef3c7'},{id:'driver-push',icon:'🔔',label:'मोबाईल सूचना',bg:'#e0f2fe'}])}{schoolNotices.filter(n => n.is_active && (!n.expires_at || new Date(n.expires_at) > new Date()) && (n.target_type === 'all' || (n.target_type === 'bus' && n.target_bus_id === bus?.id) || (n.target_type === 'route' && busRoutes.some(r => r.id === n.target_route_id)))).length > 0 && <section id="admin-notices"><h2>📢 शाळा व बस सूचना</h2>{schoolNotices.filter(n => n.is_active && (!n.expires_at || new Date(n.expires_at) > new Date()) && (n.target_type === 'all' || (n.target_type === 'bus' && n.target_bus_id === bus?.id) || (n.target_type === 'route' && busRoutes.some(r => r.id === n.target_route_id)))).map(n => <article key={n.id}><b>{n.title}</b><p>{n.message}</p></article>)}</section>}
+      <section id="driver-push"><h2>🔔 ड्रायव्हर Push Notification</h2>
         <p>पालकांनी विद्यार्थी आज बसने येणार नसल्याची सूचना दिल्यावर या फोनवर लगेच संदेश मिळेल.</p>
         <button type="button" onClick={enablePushNotifications}>{pushEnabled ? 'Push Notification पुन्हा सुरू करा' : 'या फोनवर Push Notification सुरू करा'}</button>
       </section>
-      <section><h2>🚌 माझी बस</h2><h3>{bus?.bus_name || 'बसची नेमणूक झालेली नाही'}</h3>
+      <section id="driver-bus"><h2>🚌 माझी बस</h2><h3>{bus?.bus_name || 'बसची नेमणूक झालेली नाही'}</h3>
         <p>बस क्रमांक: {bus?.registration_no || '—'}</p></section>
-      <section><h2>🗺️ माझे दोन्ही मार्ग</h2>
+      <section id="driver-route"><h2>🗺️ माझे दोन्ही मार्ग</h2>
         <div className="header-actions"><button type="button" disabled={!!trip} onClick={() => { setRouteDirection('to_school'); setRoute(busRoutes.find(r => r.direction === 'to_school') || null); }}>शाळेत जाताना</button><button type="button" disabled={!!trip} onClick={() => { setRouteDirection('from_school'); setRoute(busRoutes.find(r => r.direction === 'from_school') || null); }}>शाळेतून येताना</button></div>
         <h3>{route?.route_name || 'या दिशेचा मार्ग उपलब्ध नाही'}</h3><p>{route?.details || ''}</p>
         {Array.isArray(route?.stops) && route.stops.filter(stop => { const stopName = typeof stop === 'string' ? stop : stop.name || stop.stop; return !driverAbsences.some(s => s.pickup_stop && s.pickup_stop === stopName); }).map((stop, i) => <p key={i}>📍 {typeof stop === 'string' ? stop : stop.name || stop.stop}</p>)}
       </section>
-      <section><h2>👧 विद्यार्थी ({students.length})</h2>
+      <section id="driver-students"><h2>👧 विद्यार्थी ({students.length})</h2>
         {students.map(s => <article key={s.id}><b>{s.full_name}</b>
           <p>इयत्ता: {s.class_name}</p><p>थांबा: {s.pickup_stop || '—'}</p></article>)}
       </section>
-      <section><h2>बस फेरी व्यवस्थापन</h2>
+      <section id="driver-trip"><h2>बस फेरी व्यवस्थापन</h2>
         {trip ? <><p><b>सध्या सुरू असलेली फेरी:</b> {trip.direction === 'from_school' ? 'शाळेतून येताना' : 'शाळेत जाताना'}</p><button className="stop" onClick={endTrip}>बस फेरी समाप्त करा</button></> : <><label>फेरीची दिशा निवडा</label><select value={routeDirection} onChange={e => { setRouteDirection(e.target.value); setRoute(busRoutes.find(r => r.direction === e.target.value) || null); }}><option value="to_school">शाळेत जाताना (सकाळ)</option><option value="from_school">शाळेतून घरी (दुपारी)</option></select><button onClick={startTrip} disabled={!bus || !busRoutes.some(r => r.direction === routeDirection)}>बस फेरी सुरू करा</button>{!busRoutes.some(r => r.direction === routeDirection) && <p>या दिशेचा मार्ग उपलब्ध नाही. प्रशासकाने मार्ग सेट करावा.</p>}</>}
         {trip && <p>📍 {gpsMessage || 'GPS सुरू होत आहे...'}</p>}
       </section>
-      <section><h2>🚫 आज येणार नसलेले विद्यार्थी</h2>
+      <section id="driver-absence"><h2>🚫 आज येणार नसलेले विद्यार्थी</h2>
         {driverAbsences.length ? driverAbsences.map(s => <article key={s.id}><b>{s.full_name}</b><p>आज अनुपस्थित — या विद्यार्थ्याच्या घरी थांबा घेऊ नका.</p></article>) : <p>आज अनुपस्थितीची कोणतीही सूचना नाही.</p>}
       </section>
-      <section><h2>👧 विद्यार्थी उपस्थिती</h2>
+      <section id="driver-attendance"><h2>👧 विद्यार्थी उपस्थिती</h2>
         {!trip && <p>फेरी सुरू केल्यानंतर उपस्थिती नोंदवता येईल.</p>}
         {trip && students.map(s => {
           const boardStatus = trip.direction === 'from_school' ? 'शाळेतून बसमध्ये चढला' : 'शाळेकडे बसमध्ये चढला';
@@ -1097,7 +1100,7 @@ export default function App() {
       </section>
     </>}
 
-    {profile?.role === 'admin' && <>
+    {profile?.role === 'admin' && <>{quickTiles([{id:'admin-overview',icon:'📊',label:'डॅशबोर्ड',bg:'#dff4ff'},{id:'admin-students',icon:'👧',label:'विद्यार्थी',bg:'#dcfce7'},{id:'admin-buses',icon:'🚌',label:'बस व्यवस्थापन',bg:'#dbeafe'},{id:'admin-routes',icon:'🗺️',label:'बस मार्ग',bg:'#e8e5ff'},{id:'admin-fees',icon:'₹',label:'फी व पावती',bg:'#f3e8ff'},{id:'admin-attendance',icon:'📋',label:'उपस्थिती अहवाल',bg:'#fff0d6'},{id:'admin-notices',icon:'📢',label:'शाळेच्या सूचना',bg:'#fef3c7'},{id:'admin-absence',icon:'🚫',label:'अनुपस्थिती',bg:'#ffe4e6'},{id:'admin-push',icon:'🔔',label:'Push सेटिंग',bg:'#e0f2fe'}])}
       <section><h2>📢 शाळा व बस सूचना</h2>
         <p>सुट्टी, बस बंद, बस खराब किंवा उशीर याबाबत पालकांना ॲपमध्ये सूचना द्या.</p>
         <form onSubmit={publishSchoolNotice}>
@@ -1118,25 +1121,25 @@ export default function App() {
         <h3>प्रकाशित सूचना</h3>
         {schoolNotices.length ? schoolNotices.map(n => <article key={n.id}><b>{n.title}</b><p>{n.message || '—'}</p><div className="header-actions"><button type="button" onClick={() => editNoticeRecord(n)}>✏️ दुरुस्त करा</button><button type="button" className="stop" onClick={() => deleteNoticeRecord(n)}>🗑️ डिलीट</button></div><p>प्रकार: {n.notice_type} | {n.target_type === 'all' ? 'सर्व' : n.target_type === 'bus' ? (buses.find(b => b.id === n.target_bus_id)?.bus_name || 'विशिष्ट बस') : (routes.find(r => r.id === n.target_route_id)?.route_name || 'विशिष्ट रूट')}</p>{n.is_active && <button type="button" className="stop" onClick={() => deactivateSchoolNotice(n.id)}>सूचना बंद करा</button>}</article>) : <p>अजून कोणतीही सूचना नाही.</p>}
       </section>
-      <section><h2>🔔 पालक Push Notification सेटिंग</h2>
+      <section id="admin-push"><h2>🔔 पालक Push Notification सेटिंग</h2>
         <p>सुरक्षित VAPID Keys सर्व्हरवर तयार होतील आणि Private Key Supabase Vault मध्येच राहील.</p>
         <button type="button" onClick={setupPushNotifications} disabled={pushSetupBusy}>{pushSetupBusy ? 'सेटअप सुरू आहे...' : 'Push Notification सर्व्हर सेटअप करा'}</button>
         {pushSetupDone && <p>✅ Push सर्व्हर तयार आहे. पालक आता फोनवर सूचना सुरू करू शकतात.</p>}
       </section>
-      <section><h2>🚫 पालकांकडून आलेल्या अनुपस्थिती सूचना</h2>
+      <section id="admin-absence"><h2>🚫 पालकांकडून आलेल्या अनुपस्थिती सूचना</h2>
         {adminAbsences.filter(a => !a.is_cancelled).length ? adminAbsences.filter(a => !a.is_cancelled).map(a => <article key={a.id}><b>{students.find(s => s.id === a.student_id)?.full_name || 'विद्यार्थी'}</b><p>तारीख: {a.absence_date} | कारण: {a.reason || 'दिलेली नाही'}</p></article>) : <p>सध्या अनुपस्थितीची सूचना नाही.</p>}
       </section>
-      <section><h2>👧 विद्यार्थी उपस्थिती अहवाल</h2>
+      <section id="admin-attendance"><h2>👧 विद्यार्थी उपस्थिती अहवाल</h2>
         <label>अहवालाची तारीख निवडा</label>
         <input type="date" value={attendanceReportDate} onChange={e => setAttendanceReportDate(e.target.value)} />
         <p>आजचा अहवाल दररोज आपोआप अपडेट होतो. जुने अहवाल तारीख निवडून पाहता येतील.</p>
         {attendanceRecords.filter(a => a.attendance_date === attendanceReportDate).length ? attendanceRecords.filter(a => a.attendance_date === attendanceReportDate).map(a => <article key={a.id}><b>{students.find(s => s.id === a.student_id)?.full_name || 'विद्यार्थी'}</b><p>{a.attendance_date} — {a.trip_direction === 'from_school' ? 'शाळेतून घरी येताना' : 'शाळेत जाताना'} — {a.status}</p></article>) : <p>या तारखेसाठी उपस्थिती नोंद उपलब्ध नाही.</p>}
       </section>
-      <section><h2>👋 प्रशासक डॅशबोर्ड</h2><p>आपले स्वागत आहे, {profile.full_name}</p>
+      <section id="admin-overview"><h2>👋 प्रशासक डॅशबोर्ड</h2><p>आपले स्वागत आहे, {profile.full_name}</p>
         <p>एकूण बसेस: <b>{buses.length}</b>　मार्ग: <b>{routes.length}</b>　विद्यार्थी: <b>{students.length}</b></p>
       </section>
 
-      <section><h2>💰 शुल्क व्यवस्थापन</h2>
+      <section id="admin-fees"><h2>💰 शुल्क व्यवस्थापन</h2>
         <p>एकूण शुल्क नोंदी: <b>{feeRecords.length}</b>　एकूण जमा: <b>₹{feePayments.reduce((sum,p) => sum + Number(p.amount || 0), 0).toLocaleString('en-IN')}</b>　एकूण बाकी: <b>₹{feeRecords.reduce((sum,f) => sum + balanceForFee(f), 0).toLocaleString('en-IN')}</b></p>
         <h3>विद्यार्थ्याचे मासिक शुल्क ठरवा</h3>
         <form onSubmit={saveFee}>
@@ -1174,7 +1177,7 @@ export default function App() {
         </article>; })}
       </section>
 
-      <section><h2>🚌 बस व्यवस्थापन</h2>
+      <section id="admin-buses"><h2>🚌 बस व्यवस्थापन</h2>
         <form onSubmit={addBus}>
           <input placeholder="बसचे नाव" value={busForm.bus_name} onChange={e => setBusForm({...busForm,bus_name:e.target.value})} required />
           <input placeholder="गाडी क्रमांक" value={busForm.registration_no} onChange={e => setBusForm({...busForm,registration_no:e.target.value})} required />
@@ -1189,7 +1192,7 @@ export default function App() {
         {buses.map(b => <article key={b.id}><b>{b.bus_name}</b><p>क्रमांक: {b.registration_no} | चालक: {b.driver_name || 'नेमणूक केलेली नाही'} | क्षमता: {b.capacity || '—'}</p><div className="header-actions"><button type="button" onClick={() => editBusRecord(b)}>✏️ दुरुस्त करा</button><button type="button" className="stop" onClick={() => deleteBusRecord(b)}>🗑️ डिलीट</button></div></article>)}
       </section>
 
-      <section><h2>🗺️ बस मार्ग व्यवस्थापन</h2>
+      <section id="admin-routes"><h2>🗺️ बस मार्ग व्यवस्थापन</h2>
         <form onSubmit={addRoute}>
           <input placeholder="मार्गाचे नाव" value={routeForm.route_name} onChange={e => setRouteForm({...routeForm,route_name:e.target.value})} required />
           <input placeholder="मार्गाची माहिती" value={routeForm.details} onChange={e => setRouteForm({...routeForm,details:e.target.value})} />
@@ -1204,7 +1207,7 @@ export default function App() {
         {routes.map(r => <article key={r.id}><b>{r.route_name}</b><p>{r.direction === 'from_school' ? 'शाळेतून घरी (दुपारी)' : 'शाळेत जाताना (सकाळ)'}</p><p>{r.details}</p><p>थांबे: {(r.stops || []).map(x => typeof x === 'string' ? x : x.name || x.stop).join(', ')}</p><div className="header-actions"><button type="button" onClick={() => editRouteRecord(r)}>✏️ दुरुस्त करा</button><button type="button" className="stop" onClick={() => deleteRouteRecord(r)}>🗑️ डिलीट</button></div></article>)}
       </section>
 
-      <section><h2>👧 विद्यार्थी नोंदणी व व्यवस्थापन</h2>
+      <section id="admin-students"><h2>👧 विद्यार्थी नोंदणी व व्यवस्थापन</h2>
         <form onSubmit={addStudent}>
           <input placeholder="विद्यार्थ्याचे संपूर्ण नाव" value={studentForm.full_name} onChange={e => setStudentForm({...studentForm,full_name:e.target.value})} required />
           <input placeholder="वर्ग (उदा. बालवाडी, एलकेजी, यूकेजी)" value={studentForm.class_name} onChange={e => setStudentForm({...studentForm,class_name:e.target.value})} />
@@ -1238,12 +1241,12 @@ export default function App() {
         <button type="button" onClick={() => setArrivalAlerts(current => current.filter(item => item.id !== alert.id))}>ठीक आहे</button>
       </article>)}
     </section>}
-    {profile?.role === 'parent' && <>{schoolNotices.filter(n => n.is_active && (!n.expires_at || new Date(n.expires_at) > new Date()) && (n.target_type === 'all' || (n.target_type === 'bus' && parentStudents.some(s => s.bus_id === n.target_bus_id)) || (n.target_type === 'route' && routes.some(r => r.id === n.target_route_id && parentStudents.some(s => s.bus_id === r.bus_id))))).length > 0 && <section style={{border:'2px solid #f59e0b',background:'#fffbeb'}}><h2>📢 शाळा व बस सूचना</h2>{schoolNotices.filter(n => n.is_active && (!n.expires_at || new Date(n.expires_at) > new Date()) && (n.target_type === 'all' || (n.target_type === 'bus' && parentStudents.some(s => s.bus_id === n.target_bus_id)) || (n.target_type === 'route' && routes.some(r => r.id === n.target_route_id && parentStudents.some(s => s.bus_id === r.bus_id))))).map(n => <article key={n.id}><b>{n.title}</b>{n.notice_type === 'bus_delay' && n.delay_minutes && <p>अंदाजे उशीर: {n.delay_minutes} मिनिटे</p>}<p>{n.message}</p><small>{new Date(n.created_at).toLocaleString('mr-IN')}</small></article>)}</section>}<section><h2>👨‍👩‍👧 पालक विभाग</h2><p>आपले स्वागत आहे, {profile.full_name}</p></section>
-      <section><h2>🔔 फोनवर Push Notification</h2>
+    {profile?.role === 'parent' && <>{quickTiles([{id:'parent-live',icon:'📍',label:'बसचे Live Location',bg:'#dff4ff'},{id:'parent-attendance',icon:'📋',label:'उपस्थिती अहवाल',bg:'#dcfce7'},{id:'parent-fees',icon:'₹',label:'फी व पावती',bg:'#f3e8ff'},{id:'parent-absence',icon:'🚫',label:'आज बस येणार नाही',bg:'#ffe4e6'},{id:'parent-notices',icon:'📢',label:'शाळेच्या सूचना',bg:'#fef3c7'},{id:'parent-push',icon:'🔔',label:'बसच्या सूचना',bg:'#e0f2fe'}])}{schoolNotices.filter(n => n.is_active && (!n.expires_at || new Date(n.expires_at) > new Date()) && (n.target_type === 'all' || (n.target_type === 'bus' && parentStudents.some(s => s.bus_id === n.target_bus_id)) || (n.target_type === 'route' && routes.some(r => r.id === n.target_route_id && parentStudents.some(s => s.bus_id === r.bus_id))))).length > 0 && <section id="parent-notices" style={{border:'2px solid #f59e0b',background:'#fffbeb'}}><h2>📢 शाळा व बस सूचना</h2>{schoolNotices.filter(n => n.is_active && (!n.expires_at || new Date(n.expires_at) > new Date()) && (n.target_type === 'all' || (n.target_type === 'bus' && parentStudents.some(s => s.bus_id === n.target_bus_id)) || (n.target_type === 'route' && routes.some(r => r.id === n.target_route_id && parentStudents.some(s => s.bus_id === r.bus_id))))).map(n => <article key={n.id}><b>{n.title}</b>{n.notice_type === 'bus_delay' && n.delay_minutes && <p>अंदाजे उशीर: {n.delay_minutes} मिनिटे</p>}<p>{n.message}</p><small>{new Date(n.created_at).toLocaleString('mr-IN')}</small></article>)}</section>}<section><h2>👨‍👩‍👧 पालक विभाग</h2><p>आपले स्वागत आहे, {profile.full_name}</p></section>
+      <section id="parent-push"><h2>🔔 फोनवर Push Notification</h2>
         <button type="button" onClick={enablePushNotifications}>{pushEnabled ? 'Push Notification पुन्हा सुरू करा' : 'या फोनवर Push Notification सुरू करा'}</button>
         <p>हे एकदाच करा. त्यानंतर बस थांब्यापासून अंदाजे ५ मिनिटांवर आली की सूचना मिळू शकते. फोनमध्ये Internet आणि Browser Notifications सुरू ठेवा.</p>
       </section>
-      <section><h2>🚫 आज बसने येणार नाही</h2>
+      <section id="parent-absence"><h2>🚫 आज बसने येणार नाही</h2>
         <p>विद्यार्थी आज किंवा पुढील दिवशी बसने येणार नसेल, तर इथून आधीच कळवा. ड्रायव्हरला त्या दिवशी तुमच्या घरी थांबावे लागणार नाही.</p>
         <form onSubmit={saveStudentAbsence}>
           <label>विद्यार्थी निवडा</label>
@@ -1258,7 +1261,7 @@ export default function App() {
         <h3>माझ्या अनुपस्थितीच्या सूचना</h3>
         {parentAbsences.length ? parentAbsences.map(a => <article key={a.id}><b>{parentStudents.find(s => s.id === a.student_id)?.full_name || 'विद्यार्थी'}</b><p>{a.absence_date} — {a.is_cancelled ? 'रद्द केली' : 'सूचना पाठवली'}</p>{a.reason && <p>कारण: {a.reason}</p>}{!a.is_cancelled && a.absence_date >= new Date().toLocaleDateString('en-CA') && <button type="button" className="stop" onClick={() => cancelStudentAbsence(a.id)}>सूचना रद्द करा</button>}</article>) : <p>अजून कोणतीही सूचना पाठवलेली नाही.</p>}
       </section>
-      <section><h2>🚌 तुमच्या बसचे Live लोकेशन</h2>
+      <section id="parent-live"><h2>🚌 तुमच्या बसचे Live लोकेशन</h2>
         {parentStudents.map(s => {
           const location = latestLocations.find(item => item.bus_id === s.bus_id);
           return <article key={s.id}><b>{s.full_name}</b><p>बस: {buses.find(b => b.id === s.bus_id)?.bus_name || 'नेमलेली बस'}</p>
@@ -1267,14 +1270,14 @@ export default function App() {
         })}
         {!parentStudents.length && <p>आपल्या खात्याशी विद्यार्थी जोडलेला नाही. कृपया शाळेशी संपर्क साधा.</p>}
       </section>
-      <section><h2>📋 पालक उपस्थिती</h2>
+      <section id="parent-attendance"><h2>📋 पालक उपस्थिती</h2>
         {parentStudents.map(s => <article key={s.id}><b>{s.full_name}</b>
           {attendanceRecords.filter(a => a.student_id === s.id).length
             ? attendanceRecords.filter(a => a.student_id === s.id).map(a => <p key={a.id}>{a.attendance_date} — {a.trip_direction === 'from_school' ? 'शाळेतून घरी येताना' : 'शाळेत जाताना'} — {a.status}</p>)
             : <p>अजून उपस्थिती नोंद नाही.</p>}
         </article>)}
       </section>
-      <section><h2>💰 माझ्या पाल्याची फी</h2>
+      <section id="parent-fees"><h2>💰 माझ्या पाल्याची फी</h2>
         {parentStudents.map(s => <article key={s.id}><b>{s.full_name}</b><p>वर्ग: {s.class_name || '—'}</p><p>ठरलेली मासिक फी: ₹{Number(s.monthly_fee || 0).toLocaleString('en-IN')}</p>
           {feeRecords.filter(f => f.student_id === s.id).map(f => <div key={f.id}><p>महिना: {f.academic_year}</p>
             <p>एकूण फी: ₹{Number(f.total_fee).toLocaleString('en-IN')} | जमा: ₹{paidForFee(f.id).toLocaleString('en-IN')} | बाकी: <b>₹{balanceForFee(f).toLocaleString('en-IN')}</b></p>
