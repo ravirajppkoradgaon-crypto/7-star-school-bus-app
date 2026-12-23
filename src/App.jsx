@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 import { supabase } from './supabase';
 
 function base64UrlToUint8Array(value) {
@@ -6,6 +8,53 @@ function base64UrlToUint8Array(value) {
   const base64 = (value + padding).replace(/-/g, '+').replace(/_/g, '/');
   const raw = window.atob(base64);
   return Uint8Array.from(raw, char => char.charCodeAt(0));
+}
+
+
+function StarLiveMap({ location, student }) {
+  const mapElement = useRef(null);
+  const mapInstance = useRef(null);
+  const markers = useRef([]);
+  useEffect(() => {
+    if (!mapElement.current || mapInstance.current) return;
+    const map = L.map(mapElement.current, { zoomControl: false, scrollWheelZoom: true }).setView([19.2, 75.0], 11);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
+    mapInstance.current = map;
+    const timer = setTimeout(() => map.invalidateSize(), 150);
+    return () => { clearTimeout(timer); map.remove(); mapInstance.current = null; };
+  }, []);
+  useEffect(() => {
+    const map = mapInstance.current;
+    if (!map) return;
+    markers.current.forEach(marker => marker.remove());
+    markers.current = [];
+    const points = [];
+    const addPoint = (lat, lng, emoji, label, className) => {
+      const nlat = Number(lat), nlng = Number(lng);
+      if (!Number.isFinite(nlat) || !Number.isFinite(nlng) || !lat || !lng) return;
+      const marker = L.marker([nlat, nlng], { icon: L.divIcon({
+        className: 'star-map-marker',
+        html: '<span class="' + className + '">' + emoji + '</span>',
+        iconSize: [42, 42], iconAnchor: [21, 21]
+      }) }).addTo(map).bindPopup('<b>' + label + '</b>');
+      markers.current.push(marker); points.push([nlat, nlng]);
+    };
+    if (location) addPoint(location.latitude, location.longitude, '🚌', 'बसचे थेट स्थान', 'bus-pin');
+    addPoint(student?.pickup_latitude, student?.pickup_longitude, '🏠', 'पिकअप पॉइंट', 'home-pin');
+    addPoint(student?.drop_latitude, student?.drop_longitude, '🎒', 'ड्रॉप पॉइंट', 'school-pin');
+    if (points.length > 1) map.fitBounds(points, { padding: [35, 35], maxZoom: 15 });
+    else if (points.length === 1) map.setView(points[0], 15);
+    else map.setView([19.2, 75.0], 11);
+    setTimeout(() => map.invalidateSize(), 100);
+  }, [location?.latitude, location?.longitude, student?.pickup_latitude, student?.pickup_longitude, student?.drop_latitude, student?.drop_longitude]);
+  return <div className="star-map-shell">
+    <div className="star-map-topline"><span>⭐ ७ STAR LIVE MAP</span><small>OpenStreetMap • Google Maps नाही</small></div>
+    <div ref={mapElement} className="star-live-map" />
+    <div className="star-map-legend"><span>🚌 बसचे स्थान</span><span>🏠 पिकअप</span><span>🎒 ड्रॉप</span></div>
+  </div>;
 }
 
 export default function App() {
@@ -1300,7 +1349,7 @@ export default function App() {
         {parentStudents.map(s => {
           const location = latestLocations.find(item => item.bus_id === s.bus_id);
           return <article key={s.id}><b>{s.full_name}</b><p>बस: {buses.find(b => b.id === s.bus_id)?.bus_name || 'नेमलेली बस'}</p>
-            {location ? <><p>शेवटचे अपडेट: {new Date(location.recorded_at).toLocaleString("mr-IN")}</p><p><a href={"https://www.google.com/maps?q=" + location.latitude + "," + location.longitude} target="_blank" rel="noreferrer">📍 नकाशावर पाहा</a></p></> : <p>स्थान अजून उपलब्ध नाही. चालकाने फेरी सुरू केल्यावर दिसेल.</p>}
+            {location ? <><p>शेवटचे अपडेट: {new Date(location.recorded_at).toLocaleString("mr-IN")}</p><StarLiveMap location={location} student={s} /></> : <><p>स्थान अजून उपलब्ध नाही. चालकाने फेरी सुरू केल्यावर दिसेल.</p><StarLiveMap student={s} /></>}
           </article>;
         })}
         {!parentStudents.length && <p>आपल्या खात्याशी विद्यार्थी जोडलेला नाही. कृपया शाळेशी संपर्क साधा.</p>}
