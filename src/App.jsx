@@ -564,9 +564,9 @@ export default function App() {
     const w = window.open('', '_blank', 'width=760,height=850');
     if (!w) return setError('पावती उघडण्यासाठी Pop-up परवानगी द्या.');
     const esc = (v) => String(v ?? '—').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-    w.document.write(`<!doctype html><html lang="mr"><head><meta charset="utf-8"><title>फी पावती - ${receiptNo}</title>
+    w.document.write(`<!doctype html><html lang="mr"><head><meta charset="utf-8"><title>7 Star Preschool Bus Fee Pavati - ${receiptNo}</title>
       <style>body{font-family:Arial,'Noto Sans Devanagari',sans-serif;padding:32px;color:#172033}.receipt{max-width:680px;margin:auto;border:2px solid #263b67;border-radius:14px;padding:28px}.head{text-align:center;border-bottom:1px solid #ccd3df;padding-bottom:18px}.head h1{margin:0;color:#263b67}.muted{color:#64748b}.row{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid #e5e7eb}.amount{font-size:26px;font-weight:bold;color:#166534}.foot{margin-top:28px;display:flex;justify-content:space-between}.actions{text-align:center;margin:20px}.actions button{padding:10px 22px;margin:4px}@media print{.actions{display:none}body{padding:0}.receipt{border:1px solid #333}}</style></head><body>
-      <div class="receipt"><div class="head"><h1>⭐ ७ स्टार प्रीस्कूल</h1><p>फी भरल्याची अधिकृत पावती</p></div>
+      <div class="receipt"><div class="head"><h1>⭐ 7 STAR PRESCHOOL BUS</h1><p>BUS FEE PAVATI | फी भरल्याची अधिकृत पावती</p></div>
       <div class="row"><span>पावती क्रमांक</span><b>${esc(receiptNo)}</b></div>
       <div class="row"><span>विद्यार्थ्याचे नाव</span><b>${esc(student.full_name)}</b></div>
       <div class="row"><span>वर्ग</span><b>${esc(student.class_name)}</b></div>
@@ -579,7 +579,7 @@ export default function App() {
       <div class="row"><span>बाकी रक्कम</span><b>₹${balance.toLocaleString('en-IN')}</b></div>
       <div class="row"><span>शेरा</span><b>${esc(payment.receipt_note)}</b></div>
       <div class="foot"><span>पालकांची सही: __________</span><span>अधिकृत सही: __________</span></div>
-      <p class="muted" style="text-align:center;margin-top:28px">ही संगणकीय पावती आहे. ७ स्टार प्रीस्कूल बस</p></div>
+      <p class="muted" style="text-align:center;margin-top:28px">ही संगणकीय पावती आहे. 7 Star Preschool Bus</p></div>
       <div class="actions"><button onclick="window.print()">प्रिंट / PDF सेव्ह करा</button><button onclick="window.close()">बंद करा</button></div>
       </body></html>`);
     w.document.close();
