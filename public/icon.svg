@@ -1,11 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#172554"/>
-  <rect x="74" y="135" width="364" height="220" rx="38" fill="#fbbf24"/>
-  <rect x="105" y="169" width="130" height="92" rx="14" fill="#dbeafe"/>
-  <rect x="252" y="169" width="150" height="92" rx="14" fill="#dbeafe"/>
-  <rect x="105" y="278" width="297" height="36" rx="12" fill="#fff7ed"/>
-  <circle cx="158" cy="365" r="42" fill="#0f172a" stroke="#e2e8f0" stroke-width="14"/>
-  <circle cx="355" cy="365" r="42" fill="#0f172a" stroke="#e2e8f0" stroke-width="14"/>
-  <path d="M74 224H48v72h26" fill="#f59e0b"/>
-  <text x="256" y="455" text-anchor="middle" font-size="48" font-weight="800" fill="#fff" font-family="sans-serif">७ STAR</text>
+<defs><linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff1a6"/><stop offset=".5" stop-color="#fbbf24"/><stop offset="1" stop-color="#d97706"/></linearGradient><linearGradient id="blue" x2="0" y2="1"><stop stop-color="#2563eb"/><stop offset="1" stop-color="#172554"/></linearGradient></defs>
+<circle cx="256" cy="256" r="247" fill="url(#gold)"/><circle cx="256" cy="256" r="226" fill="#fff" stroke="#fff7d6" stroke-width="8"/>
+<g fill="#f59e0b" stroke="#d97706" stroke-width="2"><path d="m100 70 9 19 21 3-15 15 4 21-19-10-19 10 4-21-15-15 21-3z"/><path d="m180 35 9 19 21 3-15 15 4 21-19-10-19 10 4-21-15-15 21-3z"/><path d="m332 35 9 19 21 3-15 15 4 21-19-10-19 10 4-21-15-15 21-3z"/><path d="m412 70 9 19 21 3-15 15 4 21-19-10-19 10 4-21-15-15 21-3z"/></g>
+<text x="256" y="205" text-anchor="middle" font-family="Arial,sans-serif" font-size="126" font-weight="900" fill="url(#blue)">7★</text>
+<text x="256" y="270" text-anchor="middle" font-family="Arial,sans-serif" font-size="58" font-weight="900" fill="#dc2626">STAR</text>
+<path d="M70 286 Q256 320 442 286 L442 355 Q256 389 70 355Z" fill="url(#blue)"/>
+<text x="256" y="341" text-anchor="middle" font-family="Arial,sans-serif" font-size="43" font-weight="900" fill="#fff">PRESCHOOL</text>
+<g><circle cx="151" cy="410" r="26" fill="#f5c9a5"/><path d="M125 405q2-37 29-36 30 2 29 38l-15-10-17 8-16-9z" fill="#78350f"/><path d="M126 440q25-22 51 0l10 35h-70z" fill="#2563eb"/><circle cx="361" cy="410" r="26" fill="#f5c9a5"/><path d="M334 405q5-39 31-36 30 2 28 40l-17-11-16 8-16-9z" fill="#78350f"/><path d="M337 440q24-22 50 0l10 35h-70z" fill="#ec4899"/></g>
+<path d="M92 466 Q256 489 420 466" fill="none" stroke="#fbbf24" stroke-width="8" stroke-linecap="round"/>
+<text x="256" y="497" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#172554">LEARN • PLAY • GROW</text>
 </svg>
