@@ -1064,7 +1064,7 @@ export default function App() {
       .quick-tile-label{display:block;text-align:center}
       @media(max-width:480px){.quick-tiles-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 20px}.quick-tile{min-height:116px;padding:12px 8px;border-radius:16px;font-size:14px}.quick-tile-icon{font-size:27px}}
     `}</style>
-    <header><h1>⭐ ७ स्टार प्रीस्कूल बस</h1><div className="header-actions"><select aria-label="Language" value={language} onChange={e => setLanguage(e.target.value)}><option value="en">English</option><option value="mr">मराठी</option></select><button type="button" onClick={logoutApp}>बाहेर पडा</button></div></header>
+    <header><div className="brand-lockup"><img src="/icon.svg" alt="7 Star Preschool logo"/><h1>७ स्टार प्रीस्कूल बस</h1></div><div className="header-actions"><select aria-label="Language" value={language} onChange={e => setLanguage(e.target.value)}><option value="en">English</option><option value="mr">मराठी</option></select><button type="button" onClick={logoutApp}>बाहेर पडा</button></div></header>
     {error && <p className="error">{error}</p>}
     {notice && <p className="success">{notice}</p>}
 
