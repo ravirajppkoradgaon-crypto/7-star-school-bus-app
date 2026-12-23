@@ -78,32 +78,32 @@ export default function App() {
       ['विद्यार्थी','Students'],['इयत्ता:','Class:'],['थांबा:','Pickup stop:'],
       ['बस फेरी व्यवस्थापन','Trip Management'],['बस फेरी समाप्त करा','End Trip'],['बस फेरी सुरू करा','Start Trip'],
       ['प्रशासक डॅशबोर्ड','Admin Dashboard'],['आपले स्वागत आहे,','Welcome,'],['एकूण बसेस:','Total buses:'],['मार्ग:','Routes:'],
-      ['शुल्क व्यवस्थापन','Fee Management'],['एकूण शुल्क नोंदी:','Fee records:'],['एकूण जमा:','Total collected:'],['एकूण बाकी:','Total outstanding:'],
-      ['विद्यार्थ्याचे मासिक शुल्क ठरवा','Set Monthly Student Fee'],['विद्यार्थी निवडा','Select student'],
+      ['फी व्यवस्थापन','Fee Management'],['एकूण फी नोंदी:','Fee records:'],['एकूण जमा:','Total collected:'],['एकूण बाकी:','Total outstanding:'],
+      ['विद्यार्थ्याचे मासिक फी ठरवा','Set Monthly Student Fee'],['विद्यार्थी निवडा','Select student'],
       ['महिना निवडा','Select month'],['त्या महिन्याची फी (₹)','Monthly fee (₹)'],
-      ['फी भरण्याची अंतिम तारीख','Fee due date'],['शेरा (ऐच्छिक)','Notes (optional)'],['शुल्क नोंद जतन करा','Save Fee Record'],
-      ['फी जमा करा','Record a Payment'],['विद्यार्थी व महिना','Student and month'],['शुल्क नोंद निवडा','Select fee record'],
+      ['फी भरण्याची अंतिम तारीख','Fee due date'],['शेरा (ऐच्छिक)','Notes (optional)'],['फी नोंद जतन करा','Save Fee Record'],
+      ['फी जमा करा','Record a Payment'],['विद्यार्थी व महिना','Student and month'],['फी नोंद निवडा','Select fee record'],
       ['जमा रक्कम (₹)','Payment amount (₹)'],['जमा तारीख','Payment date'],['पावती क्रमांक / शेरा','Receipt number / note'],
       ['फी जमा नोंदवा','Save Payment'],['रोख','Cash'],['यूपीआय','UPI'],['बँक हस्तांतरण','Bank transfer'],['धनादेश','Cheque'],
       ['विद्यार्थीनिहाय जमा व बाकी','Student-wise fees and balance'],['एकूण फी:','Total fee:'],['जमा:','Paid:'],['बाकी:','Balance:'],
       ['अंतिम तारीख:','Due date:'],['निश्चित नाही','Not set'],['पालकांना व्हॉट्सॲप स्मरणसंदेश पाठवा','Send WhatsApp Reminder to Parent'],
       ['बस व्यवस्थापन','Bus Management'],['बसचे नाव','Bus name'],['गाडी क्रमांक','Vehicle registration number'],
-      ['चालक निवडा','Select driver'],['चालक नंतर निवडा','Assign driver later'],['बसची विद्यार्थी क्षमता','Bus capacity'],
-      ['बस समाविष्ट करा','Add Bus'],['क्रमांक:','Number:'],['चालक:','Driver:'],['क्षमता:','Capacity:'],
+      ['चालक निवडा','Select driver'],['चालक नंतर निवडा','Assign driver later'],['बसची प्रवासी क्षमता','Bus capacity'],
+      ['बस जोडा','Add Bus'],['क्रमांक:','Number:'],['चालक:','Driver:'],['क्षमता:','Capacity:'],
       ['बस मार्ग व्यवस्थापन','Bus Route Management'],['मार्गाचे नाव','Route name'],['मार्गाची माहिती','Route details'],
       ['बस निवडा','Select bus'],['थांब्यांची नावे (स्वल्पविरामाने वेगळी लिहा)','Stop names (comma separated)'],
-      ['मार्ग समाविष्ट करा','Add Route'],['थांबे:','Stops:'],['विद्यार्थी नोंदणी व व्यवस्थापन','Student Registration & Management'],
+      ['मार्ग जोडा','Add Route'],['थांबे:','Stops:'],['विद्यार्थी नोंदणी आणि व्यवस्थापन','Student Registration & Management'],
       ['विद्यार्थ्याचे संपूर्ण नाव','Student full name'],['वर्ग (उदा. बालवाडी, एलकेजी, यूकेजी)','Class (e.g. Nursery, LKG, UKG)'],
-      ['बस निवडा (अनिवार्य)','Select bus (required)'],['पालकांचे पूर्ण नाव','Parent full name'],['पालकांचा भ्रमणध्वनी क्रमांक','Parent mobile number'],
+      ['बस निवडा (अनिवार्य)','Select bus (required)'],['पालकांचे पूर्ण नाव','Parent full name'],['पालकांचा मोबाईल क्रमांक','Parent mobile number'],
       ['विद्यार्थ्याचा बस थांबा','Student pickup stop'],['विद्यार्थी नोंदवा','Add Student'],['पालक:','Parent:'],['मोबाईल:','Mobile:'],
       ['प्रवेश स्थिती:','Admission status:'],['प्रवेश सुरू','Active'],['प्रवेश रद्द','Cancelled'],['प्रवेश रद्द करा','Cancel Admission'],
-      ['नोंद कायमची पुसून टाका','Delete Record Permanently'],['पालक विभाग','Parent Portal'],['माझ्या पाल्याची फी',"My Child's Fees"],
+      ['नोंद कायमची हटवा','Delete Record Permanently'],['पालक विभाग','Parent Portal'],['माझ्या पाल्याची फी',"My Child's Fees"],
       ['महिना:','Month:'],['जमा नोंदी:','Payment history:'],
-      ['शुल्काची नोंद अद्याप उपलब्ध नाही.','No fee record available yet.'],
+      ['फीची नोंद अद्याप उपलब्ध नाही.','No fee record available yet.'],
       ['आपल्या खात्याशी विद्यार्थी जोडलेला नाही. कृपया शाळेशी संपर्क साधा.','No student is linked to your account. Please contact the school.'],
       ['वापरकर्त्याची माहिती उपलब्ध नाही.','User profile is unavailable.'],
-      ['ड्रायव्हर Push Notification','Driver Push Notifications'],['या फोनवर Push Notification सुरू करा','Enable Push Notifications on this phone'],['Push Notification पुन्हा सुरू करा','Enable Push Notifications again'],['पालकांनी विद्यार्थी आज बसने येणार नसल्याची सूचना दिल्यावर या फोनवर लगेच संदेश मिळेल.','Get an instant alert on this phone when a parent reports that a student will not ride the bus today.'],['विद्यार्थी उपस्थिती','Student Attendance'],['बस मध्ये चढला','Boarded the bus'],['बस मधून उतरला','Dropped off'],['शाळेकडे बसमध्ये चढला','Boarded the bus to school'],['शाळेत पोहोचला','Reached school'],['शाळेतून बसमध्ये चढला','Boarded the bus from school'],['घरी पोहोचला','Reached home'],['अजून उपस्थिती नोंद नाही.','No attendance recorded yet.'],['फेरी सुरू केल्यानंतर उपस्थिती नोंदवता येईल.','Attendance can be marked after starting a trip.'],
-      ['बसचे GPS लोकेशन','Bus GPS Location'],['GPS सुरू आहे — लोकेशन अपडेट होत आहे.','GPS is active — location is updating.'],['GPS परवानगी द्या आणि मोबाईलचे Location सुरू ठेवा.','Allow GPS permission and keep phone Location turned on.'],['तुमच्या बसचे Live लोकेशन','Your Bus Live Location'],['लोकेशन अजून उपलब्ध नाही. चालकाने फेरी सुरू केल्यावर दिसेल.','Location is not available yet. It will appear after the driver starts the trip.'],['नकाशावर पाहा','View on Map'],['बस जवळ येत आहे!','Bus is approaching!'],['बस थांब्यापासून सुमारे ','The bus is about '],[' मीटर अंतरावर आहे.',' meters from the stop.'],['कृपया तयार राहा. हा अंदाजे जवळ येण्याचा अलर्ट आहे.','Please get ready. This is an approximate arrival alert.'],['ठीक आहे','OK'],['शेवटचे अपडेट:','Last update:'],['या बसची फेरी सध्या सुरू नाही.','This bus is not currently on a trip.']
+      ['चालक पुश सूचना','Driver पुश सूचनाs'],['या फोनवर पुश सूचना सुरू करा','Enable पुश सूचनाs on this phone'],['पुश सूचना पुन्हा सुरू करा','Enable पुश सूचनाs again'],['पालकांनी विद्यार्थी आज बसने येणार नसल्याची सूचना दिल्यावर या फोनवर लगेच संदेश मिळेल.','Get an instant alert on this phone when a parent reports that a student will not ride the bus today.'],['विद्यार्थ्यांची उपस्थिती','Student Attendance'],['बसमध्ये चढला','Boarded the bus'],['बसमधून उतरला','Dropped off'],['शाळेकडे बसमध्ये चढला','Boarded the bus to school'],['शाळेत पोहोचला','Reached school'],['शाळेतून बसमध्ये चढला','Boarded the bus from school'],['घरी पोहोचला','Reached home'],['अजून उपस्थिती नोंद नाही.','No attendance recorded yet.'],['फेरी सुरू केल्यानंतर उपस्थिती नोंदवता येईल.','Attendance can be marked after starting a trip.'],
+      ['बसचे GPS स्थान','Bus GPS Location'],['GPS सुरू आहे — स्थान अपडेट होत आहे.','GPS is active — location is updating.'],['GPS परवानगी द्या आणि मोबाईलचे Location सुरू ठेवा.','Allow GPS permission and keep phone Location turned on.'],['तुमच्या बसचे थेट स्थान','Your Bus थेट स्थान'],['स्थान अजून उपलब्ध नाही. चालकाने फेरी सुरू केल्यावर दिसेल.','Location is not available yet. It will appear after the driver starts the trip.'],['नकाशावर पाहा','View on Map'],['बस जवळ येत आहे!','Bus is approaching!'],['बस थांब्यापासून सुमारे ','The bus is about '],[' मीटर अंतरावर आहे.',' meters from the stop.'],['कृपया तयार राहा. हा बस जवळ येत असल्याची अंदाजे सूचना आहे.','Please get ready. This is an approximate arrival alert.'],['ठीक आहे','OK'],['शेवटचे अपडेट:','Last update:'],['या बसची फेरी सध्या सुरू नाही.','This bus is not currently on a trip.']
     ];
     const toEnglish = (value) => dictionary.reduce((text, pair) => text.split(pair[0]).join(pair[1]), value);
     const toMarathi = (value) => dictionary.reduce((text, pair) => text.split(pair[1]).join(pair[0]), value);
@@ -242,9 +242,9 @@ export default function App() {
         bus_id: bus.id, trip_id: trip.id, latitude, longitude,
         recorded_at: new Date().toISOString()
       }, { onConflict: 'bus_id' });
-      if (locationError) setGpsMessage('GPS सेव्ह करताना त्रुटी: ' + locationError.message);
+      if (locationError) setGpsMessage('GPS जतन करताना त्रुटी: ' + locationError.message);
       else {
-        setGpsMessage('GPS सुरू आहे — लोकेशन अपडेट होत आहे.');
+        setGpsMessage('GPS सुरू आहे — स्थान अपडेट होत आहे.');
         const { error: pushError } = await supabase.functions.invoke('notify-bus-arrival', {
           body: { bus_id: bus.id, trip_id: trip.id, latitude, longitude, app_url: window.location.href }
         });
@@ -356,17 +356,17 @@ export default function App() {
   async function enablePushNotifications() {
     setError(''); setNotice('');
     if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
-      return setError('या ब्राउझरमध्ये Push Notification उपलब्ध नाही. Android Chrome वापरा.');
+      return setError('या ब्राउझरमध्ये पुश सूचना उपलब्ध नाही. Android Chrome वापरा.');
     }
     if (Notification.permission === 'denied') {
       return setError('ब्राउझरमध्ये या साइटच्या Notifications परवानगीला Block केले आहे. Site Settings मध्ये Allow करा.');
     }
     try {
       const permission = await Notification.requestPermission();
-      if (permission !== 'granted') return setError('सूचना परवानगी मिळाली नाही. Browser Settings मध्ये Allow करा.');
+      if (permission !== 'granted') return setError('सूचना परवानगी मिळाली नाही. ब्राउझरच्या सेटिंग्ज मध्ये Allow करा.');
       const { data: settings, error: settingsError } = await supabase
         .from('sb_push_settings').select('public_key').eq('id', 1).single();
-      if (settingsError || !settings?.public_key) return setError('शाळेच्या Admin ने आधी Push Notification सेटअप करणे आवश्यक आहे.');
+      if (settingsError || !settings?.public_key) return setError('शाळेच्या Admin ने आधी पुश सूचना सेटअप करणे आवश्यक आहे.');
       const registration = await navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`);
       await navigator.serviceWorker.ready;
       let subscription = await registration.pushManager.getSubscription();
@@ -384,11 +384,11 @@ export default function App() {
       }, { onConflict: 'user_id,endpoint' });
       if (saveError) throw saveError;
       setPushEnabled(true);
-      setNotice('या फोनवर बसच्या Push Notifications सुरू झाल्या. ॲप बंद असतानाही सूचना येऊ शकते.');
+      setNotice('या फोनवर बसच्या पुश सूचनाs सुरू झाल्या. ॲप बंद असतानाही सूचना येऊ शकते.');
     } catch (pushError) {
       console.error('Push subscription error:', pushError);
       const detail = pushError?.message || pushError?.name || 'अज्ञात त्रुटी';
-      setError('Push Notification सुरू झाली नाही: ' + detail + '. Browser Permission आणि Internet तपासा.');
+      setError('पुश सूचना सुरू झाली नाही: ' + detail + '. ब्राउझरची परवानगी आणि इंटरनेट तपासा.');
     }
   }
 
@@ -399,8 +399,8 @@ export default function App() {
     if (setupError || !data?.configured) return setError('Push सेटअप पूर्ण झाले नाही. पुन्हा प्रयत्न करा.');
     setPushSetupDone(true);
     setNotice(data.created
-      ? 'Push Notification सर्व्हर सुरक्षितपणे तयार झाला. आता पालकांनी त्यांच्या फोनवर Push सुरू करावे.'
-      : 'Push Notification सर्व्हर आधीपासून तयार आहे.');
+      ? 'पुश सूचना सर्व्हर सुरक्षितपणे तयार झाला. आता पालकांनी त्यांच्या फोनवर Push सुरू करावे.'
+      : 'पुश सूचना सर्व्हर आधीपासून तयार आहे.');
   }
 
   async function loadData() {
@@ -536,13 +536,13 @@ export default function App() {
     }, { onConflict: 'student_id,academic_year' });
     if (saveError) return setError(saveError.message);
     setFeeForm({ student_id: '', academic_year: new Date().toISOString().slice(0,7), total_fee: '', due_date: '', notes: '' });
-    setNotice('शुल्काची नोंद जतन झाली.'); await loadAdminData();
+    setNotice('फीची नोंद जतन झाली.'); await loadAdminData();
   }
 
   async function addPayment(e) {
     e.preventDefault(); setError(''); setNotice('');
     const fee = feeRecords.find(x => x.id === paymentForm.fee_record_id);
-    if (!fee) return setError('कृपया विद्यार्थ्याची शुल्क नोंद निवडा.');
+    if (!fee) return setError('कृपया विद्यार्थ्याची फी नोंद निवडा.');
     if (Number(paymentForm.amount) <= 0) return setError('जमा रक्कम शून्यापेक्षा जास्त असावी.');
     if (Number(paymentForm.amount) > balanceForFee(fee)) return setError('जमा रक्कम बाकी शुल्कापेक्षा जास्त असू शकत नाही.');
     const { error: saveError } = await supabase.from('sb_fee_payments').insert({
@@ -572,7 +572,7 @@ export default function App() {
       <div class="row"><span>वर्ग</span><b>${esc(student.class_name)}</b></div>
       <div class="row"><span>महिना</span><b>${esc(fee.academic_year)}</b></div>
       <div class="row"><span>फी जमा तारीख</span><b>${esc(payment.payment_date)}</b></div>
-      <div class="row"><span>पेमेंट पद्धत</span><b>${esc(payment.payment_mode)}</b></div>
+      <div class="row"><span>पेमेंटची पद्धत</span><b>${esc(payment.payment_mode)}</b></div>
       <div class="row"><span>एकूण मासिक फी</span><b>₹${Number(fee.total_fee || 0).toLocaleString('en-IN')}</b></div>
       <div class="row"><span>या पावतीतील जमा रक्कम</span><b class="amount">₹${paid.toLocaleString('en-IN')}</b></div>
       <div class="row"><span>एकूण जमा</span><b>₹${totalPaid.toLocaleString('en-IN')}</b></div>
@@ -580,7 +580,7 @@ export default function App() {
       <div class="row"><span>शेरा</span><b>${esc(payment.receipt_note)}</b></div>
       <div class="foot"><span>पालकांची सही: __________</span><span>अधिकृत सही: __________</span></div>
       <p class="muted" style="text-align:center;margin-top:28px">ही संगणकीय पावती आहे. 7 Star Preschool Bus</p></div>
-      <div class="actions"><button onclick="window.print()">प्रिंट / PDF सेव्ह करा</button><button onclick="window.close()">बंद करा</button></div>
+      <div class="actions"><button onclick="window.print()">प्रिंट / PDF जतन करा</button><button onclick="window.close()">बंद करा</button></div>
       </body></html>`);
     w.document.close();
   }
@@ -679,9 +679,9 @@ export default function App() {
     if (saveError) { setNoticeBusy(false); return setError('सूचना जतन झाली नाही: ' + saveError.message); }
     const { data: pushResult, error: pushError } = await supabase.functions.invoke('notify-school-notice', { body: { notice_id: savedNotice.id } });
     setNoticeBusy(false);
-    if (pushError) setNotice('सूचना Dashboard वर प्रकाशित झाली; पण Push पाठवताना त्रुटी आली. पालकांनी फोनवर Push सुरू केले आहे का ते तपासा.');
-    else if (Number(pushResult?.sent || 0) > 0) setNotice('सूचना Dashboard वर प्रकाशित झाली आणि ' + pushResult.sent + ' फोनवर Push Notification पाठवली.');
-    else setNotice('सूचना Dashboard वर प्रकाशित झाली. सध्या निवडलेल्या पालकांचे Push सुरू असलेले फोन उपलब्ध नाहीत.');
+    if (pushError) setNotice('सूचना डॅशबोर्डवर प्रसिद्ध झाली; पण Push पाठवताना त्रुटी आली. पालकांनी फोनवर Push सुरू केले आहे का ते तपासा.');
+    else if (Number(pushResult?.sent || 0) > 0) setNotice('सूचना डॅशबोर्डवर प्रसिद्ध झाली आणि ' + pushResult.sent + ' फोनवर पुश सूचना पाठवली.');
+    else setNotice('सूचना डॅशबोर्डवर प्रसिद्ध झाली. सध्या निवडलेल्या पालकांचे Push सुरू असलेले फोन उपलब्ध नाहीत.');
     setNoticeForm({ notice_type: 'bus_delay', title: '', message: '', delay_minutes: '20', target_type: 'all', target_bus_id: '', target_route_id: '', expires_hours: '24' });
     await loadAdminData();
   }
@@ -710,11 +710,11 @@ export default function App() {
       body: { student_id: absenceStudentId, absence_date: absenceDate, reason: reasonText }
     });
     if (pushError) {
-      setNotice('अनुपस्थितीची सूचना जतन झाली; पण ड्रायव्हरला Push पाठवता आली नाही. ड्रायव्हरने स्वतःच्या फोनवर Push सुरू करावे.');
+      setNotice('अनुपस्थितीची सूचना जतन झाली; पण चालकला Push पाठवता आली नाही. चालकने स्वतःच्या फोनवर Push सुरू करावे.');
     } else if (Number(pushResult?.sent || 0) > 0) {
-      setNotice('अनुपस्थितीची सूचना जतन झाली आणि ड्रायव्हरला Push Notification पाठवली.');
+      setNotice('अनुपस्थितीची सूचना जतन झाली आणि चालकला पुश सूचना पाठवली.');
     } else {
-      setNotice('अनुपस्थितीची सूचना जतन झाली. ड्रायव्हरने स्वतःच्या फोनवर Push Notification सुरू करणे आवश्यक आहे.');
+      setNotice('अनुपस्थितीची सूचना जतन झाली. चालकने स्वतःच्या फोनवर पुश सूचना सुरू करणे आवश्यक आहे.');
     }
     setAbsenceReason('');
     await loadParentData();
@@ -838,7 +838,7 @@ export default function App() {
     if(e)return setError(e.message); setNotice('बस माहिती अपडेट झाली.'); await loadAdminData();
   }
   async function deleteBusRecord(b) {
-    if(!window.confirm(b.bus_name+' ही बस कायमची हटवायची? या बसशी संबंधित ट्रिप/लोकेशन हटतील आणि विद्यार्थ्यांची बस नेमणूक रिकामी होईल.'))return;
+    if(!window.confirm(b.bus_name+' ही बस कायमची हटवायची? या बसशी संबंधित ट्रिप/स्थान हटतील आणि विद्यार्थ्यांची बस नेमणूक रिकामी होईल.'))return;
     const {error:e}=await supabase.from('sb_buses').delete().eq('id',b.id);
     if(e)return setError(e.message); setNotice('बस हटवली.'); await loadAdminData();
   }
@@ -906,7 +906,7 @@ export default function App() {
   }
 
   async function deleteStudent(id) {
-    if (!window.confirm('ही विद्यार्थी नोंद कायमची पुसून टाकायची आहे का? ही कृती पूर्ववत करता येणार नाही.')) return;
+    if (!window.confirm('ही विद्यार्थी नोंद कायमची हटवायची आहे का? ही कृती पूर्ववत करता येणार नाही.')) return;
     setError(''); setNotice('');
     const { error: deleteError } = await supabase.from('sb_students').delete().eq('id', id);
     if (deleteError) return setError(deleteError.message);
@@ -927,17 +927,17 @@ export default function App() {
       setError('या डिव्हाइसमध्ये GPS उपलब्ध नाही.');
       return;
     }
-    setNotice('GPS ठिकाण घेत आहोत...');
+    setNotice('GPS स्थान घेत आहोत...');
     navigator.geolocation.getCurrentPosition(
       position => {
         const latitude = Number(position.coords.latitude.toFixed(6));
         const longitude = Number(position.coords.longitude.toFixed(6));
         onSuccess(latitude, longitude);
-        setNotice('सध्याचे GPS ठिकाण मिळाले. योग्य असल्यास जतन करा.');
+        setNotice('सध्याचे GPS स्थान मिळाले. योग्य असल्यास जतन करा.');
       },
       geoError => setError(geoError.code === 1
         ? 'GPS परवानगी द्या आणि पुन्हा प्रयत्न करा.'
-        : 'GPS ठिकाण मिळाले नाही. फोनचे Location सुरू आहे का तपासा.'),
+        : 'GPS स्थान मिळाले नाही. फोनचे Location सुरू आहे का तपासा.'),
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
     );
   }
@@ -966,7 +966,7 @@ export default function App() {
     if (values.drop_latitude !== null && (Math.abs(values.drop_latitude)>90 || Math.abs(values.drop_longitude)>180)) return setError('Drop coordinates मर्यादेबाहेर आहेत.');
     const { error: saveError } = await supabase.from('sb_students').update(values).eq('id', studentId);
     if (saveError) return setError(saveError.message);
-    setNotice('विद्यार्थ्याचे Pickup आणि Drop GPS ठिकाण जतन झाले.');
+    setNotice('विद्यार्थ्याचे Pickup आणि Drop GPS स्थान जतन झाले.');
     await loadAdminData();
   }
 
@@ -1074,9 +1074,9 @@ export default function App() {
     {notice && <p className="success">{notice}</p>}
 
     {profile?.role === 'driver' && <>{quickTiles([{id:'driver-bus',icon:'🚌',label:'माझी बस',bg:'#dff4ff'},{id:'driver-route',icon:'🗺️',label:'बस मार्ग',bg:'#e8e5ff'},{id:'driver-trip',icon:'🚦',label:'फेरी सुरू / बंद',bg:'#fff0d6'},{id:'driver-students',icon:'👧',label:'विद्यार्थी',bg:'#dcfce7'},{id:'driver-attendance',icon:'📋',label:'उपस्थिती',bg:'#f3e8ff'},{id:'driver-absence',icon:'🚫',label:'अनुपस्थिती',bg:'#ffe4e6'},{id:'driver-notices',icon:'📢',label:'शाळेच्या सूचना',bg:'#fef3c7'},{id:'driver-push',icon:'🔔',label:'मोबाईल सूचना',bg:'#e0f2fe'}])}{schoolNotices.filter(n => n.is_active && (!n.expires_at || new Date(n.expires_at) > new Date()) && (n.target_type === 'all' || (n.target_type === 'bus' && n.target_bus_id === bus?.id) || (n.target_type === 'route' && busRoutes.some(r => r.id === n.target_route_id)))).length > 0 && <section id="driver-notices" style={{display: activeDashboardSection === 'driver-notices' ? 'block' : 'none'}}><h2>📢 शाळा व बस सूचना</h2>{schoolNotices.filter(n => n.is_active && (!n.expires_at || new Date(n.expires_at) > new Date()) && (n.target_type === 'all' || (n.target_type === 'bus' && n.target_bus_id === bus?.id) || (n.target_type === 'route' && busRoutes.some(r => r.id === n.target_route_id)))).map(n => <article key={n.id}><b>{n.title}</b><p>{n.message}</p></article>)}</section>}
-      <section id="driver-push" style={{display: activeDashboardSection === 'driver-push' ? 'block' : 'none'}}><h2>🔔 ड्रायव्हर Push Notification</h2>
+      <section id="driver-push" style={{display: activeDashboardSection === 'driver-push' ? 'block' : 'none'}}><h2>🔔 चालक पुश सूचना</h2>
         <p>पालकांनी विद्यार्थी आज बसने येणार नसल्याची सूचना दिल्यावर या फोनवर लगेच संदेश मिळेल.</p>
-        <button type="button" onClick={enablePushNotifications}>{pushEnabled ? 'Push Notification पुन्हा सुरू करा' : 'या फोनवर Push Notification सुरू करा'}</button>
+        <button type="button" onClick={enablePushNotifications}>{pushEnabled ? 'पुश सूचना पुन्हा सुरू करा' : 'या फोनवर पुश सूचना सुरू करा'}</button>
       </section>
       <section id="driver-bus" style={{display: activeDashboardSection === 'driver-bus' ? 'block' : 'none'}}><h2>🚌 माझी बस</h2><h3>{bus?.bus_name || 'बसची नेमणूक झालेली नाही'}</h3>
         <p>बस क्रमांक: {bus?.registration_no || '—'}</p></section>
@@ -1096,7 +1096,7 @@ export default function App() {
       <section id="driver-absence" style={{display: activeDashboardSection === 'driver-absence' ? 'block' : 'none'}}><h2>🚫 आज येणार नसलेले विद्यार्थी</h2>
         {driverAbsences.length ? driverAbsences.map(s => <article key={s.id}><b>{s.full_name}</b><p>आज अनुपस्थित — या विद्यार्थ्याच्या घरी थांबा घेऊ नका.</p></article>) : <p>आज अनुपस्थितीची कोणतीही सूचना नाही.</p>}
       </section>
-      <section id="driver-attendance" style={{display: activeDashboardSection === 'driver-attendance' ? 'block' : 'none'}}><h2>👧 विद्यार्थी उपस्थिती</h2>
+      <section id="driver-attendance" style={{display: activeDashboardSection === 'driver-attendance' ? 'block' : 'none'}}><h2>👧 विद्यार्थ्यांची उपस्थिती</h2>
         {!trip && <p>फेरी सुरू केल्यानंतर उपस्थिती नोंदवता येईल.</p>}
         {trip && students.map(s => {
           const boardStatus = trip.direction === 'from_school' ? 'शाळेतून बसमध्ये चढला' : 'शाळेकडे बसमध्ये चढला';
@@ -1113,13 +1113,13 @@ export default function App() {
       </section>
     </>}
 
-    {profile?.role === 'admin' && <>{quickTiles([{id:'admin-overview',icon:'📊',label:'डॅशबोर्ड',bg:'#dff4ff'},{id:'admin-students',icon:'👧',label:'विद्यार्थी',bg:'#dcfce7'},{id:'admin-buses',icon:'🚌',label:'बस व्यवस्थापन',bg:'#dbeafe'},{id:'admin-routes',icon:'🗺️',label:'बस मार्ग',bg:'#e8e5ff'},{id:'admin-fees',icon:'₹',label:'फी व पावती',bg:'#f3e8ff'},{id:'admin-attendance',icon:'📋',label:'उपस्थिती अहवाल',bg:'#fff0d6'},{id:'admin-notices',icon:'📢',label:'शाळेच्या सूचना',bg:'#fef3c7'},{id:'admin-absence',icon:'🚫',label:'अनुपस्थिती',bg:'#ffe4e6'},{id:'admin-push',icon:'🔔',label:'Push सेटिंग',bg:'#e0f2fe'}])}
+    {profile?.role === 'admin' && <>{quickTiles([{id:'admin-overview',icon:'📊',label:'डॅशबोर्ड',bg:'#dff4ff'},{id:'admin-students',icon:'👧',label:'विद्यार्थी',bg:'#dcfce7'},{id:'admin-buses',icon:'🚌',label:'बस व्यवस्थापन',bg:'#dbeafe'},{id:'admin-routes',icon:'🗺️',label:'बस मार्ग',bg:'#e8e5ff'},{id:'admin-fees',icon:'₹',label:'फी व पावती',bg:'#f3e8ff'},{id:'admin-attendance',icon:'📋',label:'उपस्थिती अहवाल',bg:'#fff0d6'},{id:'admin-notices',icon:'📢',label:'शाळेच्या सूचना',bg:'#fef3c7'},{id:'admin-absence',icon:'🚫',label:'अनुपस्थिती',bg:'#ffe4e6'},{id:'admin-push',icon:'🔔',label:'सूचना सेटिंग्ज',bg:'#e0f2fe'}])}
       <section id="admin-notices" style={{display: activeDashboardSection === 'admin-notices' ? 'block' : 'none'}}><h2>📢 शाळा व बस सूचना</h2>
         <p>सुट्टी, बस बंद, बस खराब किंवा उशीर याबाबत पालकांना ॲपमध्ये सूचना द्या.</p>
         <form onSubmit={publishSchoolNotice}>
           <label>सूचनेचा प्रकार</label>
           <select value={noticeForm.notice_type} onChange={e => setNoticeForm({...noticeForm,notice_type:e.target.value})}>
-            <option value="school_holiday">आज शाळेला सुट्टी</option><option value="bus_cancelled">आज बस येणार नाही</option><option value="bus_breakdown">बस खराब झाली आहे</option><option value="bus_delay">बस येण्यास उशीर</option><option value="regular_service">बस सेवा पुन्हा नियमित सुरू</option>
+            <option value="school_holiday">आज शाळेला सुट्टी</option><option value="bus_cancelled">आज विद्यार्थी बसने येणार नाही</option><option value="bus_breakdown">बस खराब झाली आहे</option><option value="bus_delay">बस येण्यास उशीर</option><option value="regular_service">बस सेवा पुन्हा नियमित सुरू</option>
           </select>
           <input placeholder="सूचनेचे शीर्षक" value={noticeForm.title} onChange={e => setNoticeForm({...noticeForm,title:e.target.value})} required />
           <textarea placeholder="अधिक माहिती / कारण" value={noticeForm.message} onChange={e => setNoticeForm({...noticeForm,message:e.target.value})} rows="3" />
@@ -1132,17 +1132,17 @@ export default function App() {
           <button type="submit" disabled={noticeBusy}>{noticeBusy ? 'प्रकाशित करत आहे...' : '📢 पालकांना सूचना प्रकाशित करा'}</button>
         </form>
         <h3>प्रकाशित सूचना</h3>
-        {schoolNotices.length ? schoolNotices.map(n => <article key={n.id}><b>{n.title}</b><p>{n.message || '—'}</p><div className="header-actions"><button type="button" onClick={() => editNoticeRecord(n)}>✏️ दुरुस्त करा</button><button type="button" className="stop" onClick={() => deleteNoticeRecord(n)}>🗑️ डिलीट</button></div><p>प्रकार: {n.notice_type} | {n.target_type === 'all' ? 'सर्व' : n.target_type === 'bus' ? (buses.find(b => b.id === n.target_bus_id)?.bus_name || 'विशिष्ट बस') : (routes.find(r => r.id === n.target_route_id)?.route_name || 'विशिष्ट रूट')}</p>{n.is_active && <button type="button" className="stop" onClick={() => deactivateSchoolNotice(n.id)}>सूचना बंद करा</button>}</article>) : <p>अजून कोणतीही सूचना नाही.</p>}
+        {schoolNotices.length ? schoolNotices.map(n => <article key={n.id}><b>{n.title}</b><p>{n.message || '—'}</p><div className="header-actions"><button type="button" onClick={() => editNoticeRecord(n)}>✏️ दुरुस्त करा</button><button type="button" className="stop" onClick={() => deleteNoticeRecord(n)}>🗑️ हटवा</button></div><p>प्रकार: {n.notice_type} | {n.target_type === 'all' ? 'सर्व' : n.target_type === 'bus' ? (buses.find(b => b.id === n.target_bus_id)?.bus_name || 'विशिष्ट बस') : (routes.find(r => r.id === n.target_route_id)?.route_name || 'विशिष्ट रूट')}</p>{n.is_active && <button type="button" className="stop" onClick={() => deactivateSchoolNotice(n.id)}>सूचना बंद करा</button>}</article>) : <p>अजून कोणतीही सूचना नाही.</p>}
       </section>
-      <section id="admin-push" style={{display: activeDashboardSection === 'admin-push' ? 'block' : 'none'}}><h2>🔔 पालक Push Notification सेटिंग</h2>
+      <section id="admin-push" style={{display: activeDashboardSection === 'admin-push' ? 'block' : 'none'}}><h2>🔔 पालक पुश सूचना सेटिंग</h2>
         <p>सुरक्षित VAPID Keys सर्व्हरवर तयार होतील आणि Private Key Supabase Vault मध्येच राहील.</p>
-        <button type="button" onClick={setupPushNotifications} disabled={pushSetupBusy}>{pushSetupBusy ? 'सेटअप सुरू आहे...' : 'Push Notification सर्व्हर सेटअप करा'}</button>
+        <button type="button" onClick={setupPushNotifications} disabled={pushSetupBusy}>{pushSetupBusy ? 'सेटअप सुरू आहे...' : 'पुश सूचना सर्व्हर सेटअप करा'}</button>
         {pushSetupDone && <p>✅ Push सर्व्हर तयार आहे. पालक आता फोनवर सूचना सुरू करू शकतात.</p>}
       </section>
       <section id="admin-absence" style={{display: activeDashboardSection === 'admin-absence' ? 'block' : 'none'}}><h2>🚫 पालकांकडून आलेल्या अनुपस्थिती सूचना</h2>
         {adminAbsences.filter(a => !a.is_cancelled).length ? adminAbsences.filter(a => !a.is_cancelled).map(a => <article key={a.id}><b>{students.find(s => s.id === a.student_id)?.full_name || 'विद्यार्थी'}</b><p>तारीख: {a.absence_date} | कारण: {a.reason || 'दिलेली नाही'}</p></article>) : <p>सध्या अनुपस्थितीची सूचना नाही.</p>}
       </section>
-      <section id="admin-attendance" style={{display: activeDashboardSection === 'admin-attendance' ? 'block' : 'none'}}><h2>👧 विद्यार्थी उपस्थिती अहवाल</h2>
+      <section id="admin-attendance" style={{display: activeDashboardSection === 'admin-attendance' ? 'block' : 'none'}}><h2>👧 विद्यार्थ्यांची उपस्थिती अहवाल</h2>
         <label>अहवालाची तारीख निवडा</label>
         <input type="date" value={attendanceReportDate} onChange={e => setAttendanceReportDate(e.target.value)} />
         <p>आजचा अहवाल दररोज आपोआप अपडेट होतो. जुने अहवाल तारीख निवडून पाहता येतील.</p>
@@ -1152,9 +1152,9 @@ export default function App() {
         <p>एकूण बसेस: <b>{buses.length}</b>　मार्ग: <b>{routes.length}</b>　विद्यार्थी: <b>{students.length}</b></p>
       </section>
 
-      <section id="admin-fees" style={{display: activeDashboardSection === 'admin-fees' ? 'block' : 'none'}}><h2>💰 शुल्क व्यवस्थापन</h2>
-        <p>एकूण शुल्क नोंदी: <b>{feeRecords.length}</b>　एकूण जमा: <b>₹{feePayments.reduce((sum,p) => sum + Number(p.amount || 0), 0).toLocaleString('en-IN')}</b>　एकूण बाकी: <b>₹{feeRecords.reduce((sum,f) => sum + balanceForFee(f), 0).toLocaleString('en-IN')}</b></p>
-        <h3>विद्यार्थ्याचे मासिक शुल्क ठरवा</h3>
+      <section id="admin-fees" style={{display: activeDashboardSection === 'admin-fees' ? 'block' : 'none'}}><h2>💰 फी व्यवस्थापन</h2>
+        <p>एकूण फी नोंदी: <b>{feeRecords.length}</b>　एकूण जमा: <b>₹{feePayments.reduce((sum,p) => sum + Number(p.amount || 0), 0).toLocaleString('en-IN')}</b>　एकूण बाकी: <b>₹{feeRecords.reduce((sum,f) => sum + balanceForFee(f), 0).toLocaleString('en-IN')}</b></p>
+        <h3>विद्यार्थ्याचे मासिक फी ठरवा</h3>
         <form onSubmit={saveFee}>
           <label>विद्यार्थी निवडा</label>
           <select value={feeForm.student_id} onChange={e => { const selected = students.find(s => s.id === e.target.value); setFeeForm({...feeForm,student_id:e.target.value,total_fee:selected?.monthly_fee ? String(selected.monthly_fee) : ''}); }} required>
@@ -1165,13 +1165,13 @@ export default function App() {
           <label>फी भरण्याची अंतिम तारीख</label>
           <input type="date" value={feeForm.due_date} onChange={e => setFeeForm({...feeForm,due_date:e.target.value})} />
           <input placeholder="शेरा (ऐच्छिक)" value={feeForm.notes} onChange={e => setFeeForm({...feeForm,notes:e.target.value})} />
-          <button type="submit">शुल्क नोंद जतन करा</button>
+          <button type="submit">फी नोंद जतन करा</button>
         </form>
         <h3>फी जमा करा</h3>
         <form onSubmit={addPayment}>
           <label>विद्यार्थी व शैक्षणिक वर्ष</label>
           <select value={paymentForm.fee_record_id} onChange={e => setPaymentForm({...paymentForm,fee_record_id:e.target.value})} required>
-            <option value="">शुल्क नोंद निवडा</option>{feeRecords.map(f => <option key={f.id} value={f.id}>{students.find(s => s.id === f.student_id)?.full_name || 'विद्यार्थी'} - {f.academic_year} (बाकी ₹{balanceForFee(f).toLocaleString('en-IN')})</option>)}
+            <option value="">फी नोंद निवडा</option>{feeRecords.map(f => <option key={f.id} value={f.id}>{students.find(s => s.id === f.student_id)?.full_name || 'विद्यार्थी'} - {f.academic_year} (बाकी ₹{balanceForFee(f).toLocaleString('en-IN')})</option>)}
           </select>
           <input type="number" min="0.01" step="0.01" placeholder="जमा रक्कम (₹)" value={paymentForm.amount} onChange={e => setPaymentForm({...paymentForm,amount:e.target.value})} required />
           <label>जमा तारीख</label>
@@ -1184,8 +1184,8 @@ export default function App() {
         {feeRecords.map(f => { const student = students.find(s => s.id === f.student_id); return <article key={f.id}>
           <b>{student?.full_name || 'विद्यार्थी'} - {f.academic_year}</b>
           <p>महिन्याची फी: ₹{Number(f.total_fee).toLocaleString('en-IN')} | जमा: ₹{paidForFee(f.id).toLocaleString('en-IN')} | बाकी: <b>₹{balanceForFee(f).toLocaleString('en-IN')}</b></p>
-          <p>अंतिम तारीख: {f.due_date || 'निश्चित नाही'}</p><div className="header-actions"><button type="button" onClick={() => editFeeRecord(f)}>✏️ फी दुरुस्त करा</button><button type="button" className="stop" onClick={() => deleteFeeRecord(f)}>🗑️ फी डिलीट</button></div>
-          {feePayments.filter(p => p.fee_record_id === f.id).map(p => <p key={p.id}>जमा: ₹{Number(p.amount).toLocaleString('en-IN')} — {p.payment_date} <button type="button" onClick={() => printFeeReceipt(p,f,student)}>पावती प्रिंट / PDF</button> <button type="button" onClick={() => editPaymentRecord(p)}>✏️ दुरुस्त</button> <button type="button" className="stop" onClick={() => deletePaymentRecord(p)}>🗑️ डिलीट</button></p>)}
+          <p>अंतिम तारीख: {f.due_date || 'निश्चित नाही'}</p><div className="header-actions"><button type="button" onClick={() => editFeeRecord(f)}>✏️ फी दुरुस्त करा</button><button type="button" className="stop" onClick={() => deleteFeeRecord(f)}>🗑️ फी हटवा</button></div>
+          {feePayments.filter(p => p.fee_record_id === f.id).map(p => <p key={p.id}>जमा: ₹{Number(p.amount).toLocaleString('en-IN')} — {p.payment_date} <button type="button" onClick={() => printFeeReceipt(p,f,student)}>पावती प्रिंट / PDF</button> <button type="button" onClick={() => editPaymentRecord(p)}>✏️ दुरुस्त</button> <button type="button" className="stop" onClick={() => deletePaymentRecord(p)}>🗑️ हटवा</button></p>)}
           {balanceForFee(f) > 0 && student && <button type="button" onClick={() => sendFeeReminder(student,f)}>पालकांना व्हॉट्सॲप स्मरणसंदेश पाठवा</button>}
         </article>; })}
       </section>
@@ -1199,10 +1199,10 @@ export default function App() {
             <option value="">चालक नंतर निवडा</option>
             {drivers.map(d => <option key={d.user_id} value={d.user_id}>{d.full_name}</option>)}
           </select>
-          <input type="number" min="1" placeholder="बसची विद्यार्थी क्षमता" value={busForm.capacity} onChange={e => setBusForm({...busForm,capacity:e.target.value})} />
-          <button type="submit">+ बस समाविष्ट करा</button>
+          <input type="number" min="1" placeholder="बसची प्रवासी क्षमता" value={busForm.capacity} onChange={e => setBusForm({...busForm,capacity:e.target.value})} />
+          <button type="submit">+ बस जोडा</button>
         </form>
-        {buses.map(b => <article key={b.id}><b>{b.bus_name}</b><p>क्रमांक: {b.registration_no} | चालक: {b.driver_name || 'नेमणूक केलेली नाही'} | क्षमता: {b.capacity || '—'}</p><div className="header-actions"><button type="button" onClick={() => editBusRecord(b)}>✏️ दुरुस्त करा</button><button type="button" className="stop" onClick={() => deleteBusRecord(b)}>🗑️ डिलीट</button></div></article>)}
+        {buses.map(b => <article key={b.id}><b>{b.bus_name}</b><p>क्रमांक: {b.registration_no} | चालक: {b.driver_name || 'नेमणूक केलेली नाही'} | क्षमता: {b.capacity || '—'}</p><div className="header-actions"><button type="button" onClick={() => editBusRecord(b)}>✏️ दुरुस्त करा</button><button type="button" className="stop" onClick={() => deleteBusRecord(b)}>🗑️ हटवा</button></div></article>)}
       </section>
 
       <section id="admin-routes" style={{display: activeDashboardSection === 'admin-routes' ? 'block' : 'none'}}><h2>🗺️ बस मार्ग व्यवस्थापन</h2>
@@ -1215,12 +1215,12 @@ export default function App() {
           </select>
           <label>मार्गाची दिशा</label><select value={routeForm.direction} onChange={e => setRouteForm({...routeForm,direction:e.target.value})}><option value="to_school">शाळेत जाताना (सकाळ)</option><option value="from_school">शाळेतून घरी (दुपारी)</option></select>
           <input placeholder="थांब्यांची नावे (स्वल्पविरामाने वेगळी लिहा)" value={routeForm.stops} onChange={e => setRouteForm({...routeForm,stops:e.target.value})} />
-          <button type="submit">+ मार्ग समाविष्ट करा</button>
+          <button type="submit">+ मार्ग जोडा</button>
         </form>
-        {routes.map(r => <article key={r.id}><b>{r.route_name}</b><p>{r.direction === 'from_school' ? 'शाळेतून घरी (दुपारी)' : 'शाळेत जाताना (सकाळ)'}</p><p>{r.details}</p><p>थांबे: {(r.stops || []).map(x => typeof x === 'string' ? x : x.name || x.stop).join(', ')}</p><div className="header-actions"><button type="button" onClick={() => editRouteRecord(r)}>✏️ दुरुस्त करा</button><button type="button" className="stop" onClick={() => deleteRouteRecord(r)}>🗑️ डिलीट</button></div></article>)}
+        {routes.map(r => <article key={r.id}><b>{r.route_name}</b><p>{r.direction === 'from_school' ? 'शाळेतून घरी (दुपारी)' : 'शाळेत जाताना (सकाळ)'}</p><p>{r.details}</p><p>थांबे: {(r.stops || []).map(x => typeof x === 'string' ? x : x.name || x.stop).join(', ')}</p><div className="header-actions"><button type="button" onClick={() => editRouteRecord(r)}>✏️ दुरुस्त करा</button><button type="button" className="stop" onClick={() => deleteRouteRecord(r)}>🗑️ हटवा</button></div></article>)}
       </section>
 
-      <section id="admin-students" style={{display: activeDashboardSection === 'admin-students' ? 'block' : 'none'}}><h2>👧 विद्यार्थी नोंदणी व व्यवस्थापन</h2>
+      <section id="admin-students" style={{display: activeDashboardSection === 'admin-students' ? 'block' : 'none'}}><h2>👧 विद्यार्थी नोंदणी आणि व्यवस्थापन</h2>
         <form onSubmit={addStudent}>
           <input placeholder="विद्यार्थ्याचे संपूर्ण नाव" value={studentForm.full_name} onChange={e => setStudentForm({...studentForm,full_name:e.target.value})} required />
           <input placeholder="वर्ग (उदा. बालवाडी, एलकेजी, यूकेजी)" value={studentForm.class_name} onChange={e => setStudentForm({...studentForm,class_name:e.target.value})} />
@@ -1229,19 +1229,19 @@ export default function App() {
             <option value="">बस निवडा (अनिवार्य)</option>{buses.map(b => <option key={b.id} value={b.id}>{b.bus_name}</option>)}
           </select>
           <input placeholder="पालकांचे पूर्ण नाव" value={studentForm.parent_name} onChange={e => setStudentForm({...studentForm,parent_name:e.target.value})} />
-          <input type="tel" maxLength="10" placeholder="पालकांचा भ्रमणध्वनी क्रमांक" value={studentForm.parent_phone} onChange={e => setStudentForm({...studentForm,parent_phone:e.target.value.replace(/\D/g,'').slice(0,10)})} required />
+          <input type="tel" maxLength="10" placeholder="पालकांचा मोबाईल क्रमांक" value={studentForm.parent_phone} onChange={e => setStudentForm({...studentForm,parent_phone:e.target.value.replace(/\D/g,'').slice(0,10)})} required />
           <input type="password" inputMode="numeric" maxLength="6" placeholder="पालकांचा PIN (६ अंकी)" value={studentForm.parent_pin} onChange={e => setStudentForm({...studentForm,parent_pin:e.target.value.replace(/\D/g,'').slice(0,6)})} required />
           <input type="number" min="0" step="0.01" placeholder="मासिक फी (₹)" value={studentForm.monthly_fee} onChange={e => setStudentForm({...studentForm,monthly_fee:e.target.value})} required />
           <input placeholder="विद्यार्थ्याचा बस थांबा" value={studentForm.pickup_stop} onChange={e => setStudentForm({...studentForm,pickup_stop:e.target.value})} />
-          <p><b>Pickup GPS ठिकाण (ऐच्छिक)</b></p>
+          <p><b>Pickup GPS स्थान (ऐच्छिक)</b></p>
           <div className="header-actions"><input type="number" step="any" placeholder="Pickup Latitude" value={studentForm.pickup_latitude} onChange={e => setStudentForm({...studentForm,pickup_latitude:e.target.value})} /><input type="number" step="any" placeholder="Pickup Longitude" value={studentForm.pickup_longitude} onChange={e => setStudentForm({...studentForm,pickup_longitude:e.target.value})} /></div>
-          <button type="button" onClick={() => captureCurrentGps((latitude, longitude) => setStudentForm(current => ({...current,pickup_latitude:String(latitude),pickup_longitude:String(longitude)})))}>📍 सध्याचे ठिकाण Pickup म्हणून घ्या</button>
-          <p><b>Drop GPS ठिकाण (ऐच्छिक)</b></p>
+          <button type="button" onClick={() => captureCurrentGps((latitude, longitude) => setStudentForm(current => ({...current,pickup_latitude:String(latitude),pickup_longitude:String(longitude)})))}>📍 सध्याचे स्थान पिकअप म्हणून निवडा</button>
+          <p><b>Drop GPS स्थान (ऐच्छिक)</b></p>
           <div className="header-actions"><input type="number" step="any" placeholder="Drop Latitude" value={studentForm.drop_latitude} onChange={e => setStudentForm({...studentForm,drop_latitude:e.target.value})} /><input type="number" step="any" placeholder="Drop Longitude" value={studentForm.drop_longitude} onChange={e => setStudentForm({...studentForm,drop_longitude:e.target.value})} /></div>
-          <button type="button" onClick={() => captureCurrentGps((latitude, longitude) => setStudentForm(current => ({...current,drop_latitude:String(latitude),drop_longitude:String(longitude)})))}>📍 सध्याचे ठिकाण Drop म्हणून घ्या</button>
+          <button type="button" onClick={() => captureCurrentGps((latitude, longitude) => setStudentForm(current => ({...current,drop_latitude:String(latitude),drop_longitude:String(longitude)})))}>📍 सध्याचे स्थान ड्रॉप म्हणून निवडा</button>
           <button type="submit">+ विद्यार्थी नोंदवा</button>
         </form>
-        {students.map(s => <article key={s.id}><b>{s.full_name}</b><div className="header-actions"><button type="button" onClick={() => editStudentRecord(s)}>✏️ माहिती दुरुस्त करा</button><button type="button" className="stop" onClick={() => deleteStudent(s.id)}>🗑️ कायमचे डिलीट</button></div><p>इयत्ता: {s.class_name || '—'} | बस: {buses.find(b => b.id === s.bus_id)?.bus_name || 'नेमणूक केलेली नाही'}</p><p>पालक: {s.parent_name || '—'} | मोबाईल: {s.parent_phone || '—'} | थांबा: {s.pickup_stop || '—'}</p><p>मासिक फी: ₹{Number(s.monthly_fee || 0).toLocaleString('en-IN')}</p><details><summary>📍 Pickup / Drop GPS ठिकाण सेट करा</summary><form onSubmit={e => { e.preventDefault(); updateStudentStopCoordinates(s.id, e.currentTarget); }}><label>Pickup Latitude</label><input name="pickup_latitude" type="number" step="any" defaultValue={s.pickup_latitude ?? ''} placeholder="उदा. 19.123456" /><label>Pickup Longitude</label><input name="pickup_longitude" type="number" step="any" defaultValue={s.pickup_longitude ?? ''} placeholder="उदा. 74.123456" /><button type="button" onClick={e => fillStopGpsInForm(e.currentTarget,'pickup')}>📍 सध्याचे ठिकाण Pickup म्हणून घ्या</button><label>Drop Latitude</label><input name="drop_latitude" type="number" step="any" defaultValue={s.drop_latitude ?? ''} placeholder="उदा. 19.123456" /><label>Drop Longitude</label><input name="drop_longitude" type="number" step="any" defaultValue={s.drop_longitude ?? ''} placeholder="उदा. 74.123456" /><button type="button" onClick={e => fillStopGpsInForm(e.currentTarget,'drop')}>📍 सध्याचे ठिकाण Drop म्हणून घ्या</button><button type="submit">GPS ठिकाण जतन करा</button></form></details><form onSubmit={e => { e.preventDefault(); updateStudentMonthlyFee(s.id, e.currentTarget.elements.monthly_fee.value); }}><input name="monthly_fee" type="number" min="0" step="0.01" defaultValue={s.monthly_fee || 0} placeholder="मासिक फी (₹)" required /><button type="submit">मासिक फी अपडेट करा</button></form>{s.active && <form onSubmit={e => { e.preventDefault(); setParentPinForStudent(s); }}><input type="password" inputMode="numeric" maxLength="6" placeholder="पालकांचा ६ अंकी PIN" value={pinInputs[s.id] || ''} onChange={e => setPinInputs(current => ({...current,[s.id]:e.target.value.replace(/\D/g,'').slice(0,6)}))} required /><button type="submit">PIN सेट / बदल करा</button></form>}<p>प्रवेश स्थिती: {s.active ? 'प्रवेश सुरू' : 'प्रवेश रद्द'}</p>{s.active && <button type="button" className="stop" onClick={() => cancelStudent(s.id)}>प्रवेश रद्द करा</button>} <button type="button" onClick={() => deleteStudent(s.id)}>नोंद कायमची पुसून टाका</button></article>)}
+        {students.map(s => <article key={s.id}><b>{s.full_name}</b><div className="header-actions"><button type="button" onClick={() => editStudentRecord(s)}>✏️ माहिती दुरुस्त करा</button><button type="button" className="stop" onClick={() => deleteStudent(s.id)}>🗑️ कायमचे हटवा</button></div><p>इयत्ता: {s.class_name || '—'} | बस: {buses.find(b => b.id === s.bus_id)?.bus_name || 'नेमणूक केलेली नाही'}</p><p>पालक: {s.parent_name || '—'} | मोबाईल: {s.parent_phone || '—'} | थांबा: {s.pickup_stop || '—'}</p><p>मासिक फी: ₹{Number(s.monthly_fee || 0).toLocaleString('en-IN')}</p><details><summary>📍 Pickup / Drop GPS स्थान सेट करा</summary><form onSubmit={e => { e.preventDefault(); updateStudentStopCoordinates(s.id, e.currentTarget); }}><label>Pickup Latitude</label><input name="pickup_latitude" type="number" step="any" defaultValue={s.pickup_latitude ?? ''} placeholder="उदा. 19.123456" /><label>Pickup Longitude</label><input name="pickup_longitude" type="number" step="any" defaultValue={s.pickup_longitude ?? ''} placeholder="उदा. 74.123456" /><button type="button" onClick={e => fillStopGpsInForm(e.currentTarget,'pickup')}>📍 सध्याचे स्थान पिकअप म्हणून निवडा</button><label>Drop Latitude</label><input name="drop_latitude" type="number" step="any" defaultValue={s.drop_latitude ?? ''} placeholder="उदा. 19.123456" /><label>Drop Longitude</label><input name="drop_longitude" type="number" step="any" defaultValue={s.drop_longitude ?? ''} placeholder="उदा. 74.123456" /><button type="button" onClick={e => fillStopGpsInForm(e.currentTarget,'drop')}>📍 सध्याचे स्थान ड्रॉप म्हणून निवडा</button><button type="submit">GPS स्थान जतन करा</button></form></details><form onSubmit={e => { e.preventDefault(); updateStudentMonthlyFee(s.id, e.currentTarget.elements.monthly_fee.value); }}><input name="monthly_fee" type="number" min="0" step="0.01" defaultValue={s.monthly_fee || 0} placeholder="मासिक फी (₹)" required /><button type="submit">मासिक फी अपडेट करा</button></form>{s.active && <form onSubmit={e => { e.preventDefault(); setParentPinForStudent(s); }}><input type="password" inputMode="numeric" maxLength="6" placeholder="पालकांचा ६ अंकी PIN" value={pinInputs[s.id] || ''} onChange={e => setPinInputs(current => ({...current,[s.id]:e.target.value.replace(/\D/g,'').slice(0,6)}))} required /><button type="submit">PIN सेट / बदल करा</button></form>}<p>प्रवेश स्थिती: {s.active ? 'प्रवेश सुरू' : 'प्रवेश रद्द'}</p>{s.active && <button type="button" className="stop" onClick={() => cancelStudent(s.id)}>प्रवेश रद्द करा</button>} <button type="button" onClick={() => deleteStudent(s.id)}>नोंद कायमची हटवा</button></article>)}
       </section>
     </>}
 
@@ -1254,13 +1254,13 @@ export default function App() {
         <button type="button" onClick={() => setArrivalAlerts(current => current.filter(item => item.id !== alert.id))}>ठीक आहे</button>
       </article>)}
     </section>}
-    {profile?.role === 'parent' && <>{quickTiles([{id:'parent-live',icon:'📍',label:'बसचे Live Location',bg:'#dff4ff'},{id:'parent-attendance',icon:'📋',label:'उपस्थिती अहवाल',bg:'#dcfce7'},{id:'parent-fees',icon:'₹',label:'फी व पावती',bg:'#f3e8ff'},{id:'parent-absence',icon:'🚫',label:'आज बस येणार नाही',bg:'#ffe4e6'},{id:'parent-notices',icon:'📢',label:'शाळेच्या सूचना',bg:'#fef3c7'},{id:'parent-push',icon:'🔔',label:'बसच्या सूचना',bg:'#e0f2fe'}])}{schoolNotices.filter(n => n.is_active && (!n.expires_at || new Date(n.expires_at) > new Date()) && (n.target_type === 'all' || (n.target_type === 'bus' && parentStudents.some(s => s.bus_id === n.target_bus_id)) || (n.target_type === 'route' && routes.some(r => r.id === n.target_route_id && parentStudents.some(s => s.bus_id === r.bus_id))))).length > 0 && <section id="parent-notices" style={{display: activeDashboardSection === 'parent-notices' ? 'block' : 'none',border:'2px solid #f59e0b',background:'#fffbeb'}}><h2>📢 शाळा व बस सूचना</h2>{schoolNotices.filter(n => n.is_active && (!n.expires_at || new Date(n.expires_at) > new Date()) && (n.target_type === 'all' || (n.target_type === 'bus' && parentStudents.some(s => s.bus_id === n.target_bus_id)) || (n.target_type === 'route' && routes.some(r => r.id === n.target_route_id && parentStudents.some(s => s.bus_id === r.bus_id))))).map(n => <article key={n.id}><b>{n.title}</b>{n.notice_type === 'bus_delay' && n.delay_minutes && <p>अंदाजे उशीर: {n.delay_minutes} मिनिटे</p>}<p>{n.message}</p><small>{new Date(n.created_at).toLocaleString('mr-IN')}</small></article>)}</section>}<section><h2>👨‍👩‍👧 पालक विभाग</h2><p>आपले स्वागत आहे, {profile.full_name}</p></section>
-      <section id="parent-push" style={{display: activeDashboardSection === 'parent-push' ? 'block' : 'none'}}><h2>🔔 फोनवर Push Notification</h2>
-        <button type="button" onClick={enablePushNotifications}>{pushEnabled ? 'Push Notification पुन्हा सुरू करा' : 'या फोनवर Push Notification सुरू करा'}</button>
-        <p>हे एकदाच करा. त्यानंतर बस थांब्यापासून अंदाजे ५ मिनिटांवर आली की सूचना मिळू शकते. फोनमध्ये Internet आणि Browser Notifications सुरू ठेवा.</p>
+    {profile?.role === 'parent' && <>{quickTiles([{id:'parent-live',icon:'📍',label:'बसचे थेट स्थान',bg:'#dff4ff'},{id:'parent-attendance',icon:'📋',label:'उपस्थिती अहवाल',bg:'#dcfce7'},{id:'parent-fees',icon:'₹',label:'फी व पावती',bg:'#f3e8ff'},{id:'parent-absence',icon:'🚫',label:'आज विद्यार्थी बसने येणार नाही',bg:'#ffe4e6'},{id:'parent-notices',icon:'📢',label:'शाळेच्या सूचना',bg:'#fef3c7'},{id:'parent-push',icon:'🔔',label:'बसच्या सूचना',bg:'#e0f2fe'}])}{schoolNotices.filter(n => n.is_active && (!n.expires_at || new Date(n.expires_at) > new Date()) && (n.target_type === 'all' || (n.target_type === 'bus' && parentStudents.some(s => s.bus_id === n.target_bus_id)) || (n.target_type === 'route' && routes.some(r => r.id === n.target_route_id && parentStudents.some(s => s.bus_id === r.bus_id))))).length > 0 && <section id="parent-notices" style={{display: activeDashboardSection === 'parent-notices' ? 'block' : 'none',border:'2px solid #f59e0b',background:'#fffbeb'}}><h2>📢 शाळा व बस सूचना</h2>{schoolNotices.filter(n => n.is_active && (!n.expires_at || new Date(n.expires_at) > new Date()) && (n.target_type === 'all' || (n.target_type === 'bus' && parentStudents.some(s => s.bus_id === n.target_bus_id)) || (n.target_type === 'route' && routes.some(r => r.id === n.target_route_id && parentStudents.some(s => s.bus_id === r.bus_id))))).map(n => <article key={n.id}><b>{n.title}</b>{n.notice_type === 'bus_delay' && n.delay_minutes && <p>अंदाजे उशीर: {n.delay_minutes} मिनिटे</p>}<p>{n.message}</p><small>{new Date(n.created_at).toLocaleString('mr-IN')}</small></article>)}</section>}<section><h2>👨‍👩‍👧 पालक विभाग</h2><p>आपले स्वागत आहे, {profile.full_name}</p></section>
+      <section id="parent-push" style={{display: activeDashboardSection === 'parent-push' ? 'block' : 'none'}}><h2>🔔 फोनवर पुश सूचना</h2>
+        <button type="button" onClick={enablePushNotifications}>{pushEnabled ? 'पुश सूचना पुन्हा सुरू करा' : 'या फोनवर पुश सूचना सुरू करा'}</button>
+        <p>हे एकदाच करा. त्यानंतर बस थांब्यापासून अंदाजे ५ मिनिटांच्या अंतरावर आली की सूचना मिळू शकते. फोनवर इंटरनेट आणि ब्राउझरमधील सूचना सुरू ठेवा.</p>
       </section>
       <section id="parent-absence" style={{display: activeDashboardSection === 'parent-absence' ? 'block' : 'none'}}><h2>🚫 आज बसने येणार नाही</h2>
-        <p>विद्यार्थी आज किंवा पुढील दिवशी बसने येणार नसेल, तर इथून आधीच कळवा. ड्रायव्हरला त्या दिवशी तुमच्या घरी थांबावे लागणार नाही.</p>
+        <p>विद्यार्थी आज किंवा पुढील दिवशी बसने येणार नसेल, तर इथून आधीच कळवा. चालकला त्या दिवशी तुमच्या घरी थांबावे लागणार नाही.</p>
         <form onSubmit={saveStudentAbsence}>
           <label>विद्यार्थी निवडा</label>
           <select value={absenceStudentId} onChange={e => setAbsenceStudentId(e.target.value)} required>
@@ -1274,11 +1274,11 @@ export default function App() {
         <h3>माझ्या अनुपस्थितीच्या सूचना</h3>
         {parentAbsences.length ? parentAbsences.map(a => <article key={a.id}><b>{parentStudents.find(s => s.id === a.student_id)?.full_name || 'विद्यार्थी'}</b><p>{a.absence_date} — {a.is_cancelled ? 'रद्द केली' : 'सूचना पाठवली'}</p>{a.reason && <p>कारण: {a.reason}</p>}{!a.is_cancelled && a.absence_date >= new Date().toLocaleDateString('en-CA') && <button type="button" className="stop" onClick={() => cancelStudentAbsence(a.id)}>सूचना रद्द करा</button>}</article>) : <p>अजून कोणतीही सूचना पाठवलेली नाही.</p>}
       </section>
-      <section id="parent-live" style={{display: activeDashboardSection === 'parent-live' ? 'block' : 'none'}}><h2>🚌 तुमच्या बसचे Live लोकेशन</h2>
+      <section id="parent-live" style={{display: activeDashboardSection === 'parent-live' ? 'block' : 'none'}}><h2>🚌 तुमच्या बसचे थेट स्थान</h2>
         {parentStudents.map(s => {
           const location = latestLocations.find(item => item.bus_id === s.bus_id);
           return <article key={s.id}><b>{s.full_name}</b><p>बस: {buses.find(b => b.id === s.bus_id)?.bus_name || 'नेमलेली बस'}</p>
-            {location ? <><p>शेवटचे अपडेट: {new Date(location.recorded_at).toLocaleString("mr-IN")}</p><p><a href={"https://www.google.com/maps?q=" + location.latitude + "," + location.longitude} target="_blank" rel="noreferrer">📍 नकाशावर पाहा</a></p></> : <p>लोकेशन अजून उपलब्ध नाही. चालकाने फेरी सुरू केल्यावर दिसेल.</p>}
+            {location ? <><p>शेवटचे अपडेट: {new Date(location.recorded_at).toLocaleString("mr-IN")}</p><p><a href={"https://www.google.com/maps?q=" + location.latitude + "," + location.longitude} target="_blank" rel="noreferrer">📍 नकाशावर पाहा</a></p></> : <p>स्थान अजून उपलब्ध नाही. चालकाने फेरी सुरू केल्यावर दिसेल.</p>}
           </article>;
         })}
         {!parentStudents.length && <p>आपल्या खात्याशी विद्यार्थी जोडलेला नाही. कृपया शाळेशी संपर्क साधा.</p>}
@@ -1297,7 +1297,7 @@ export default function App() {
             <p>अंतिम तारीख: {f.due_date || '—'}</p>
             <p>जमा नोंदी:</p>{feePayments.filter(p => p.fee_record_id === f.id).map(p => <p key={p.id}>{p.payment_date} — ₹{Number(p.amount).toLocaleString('en-IN')} ({p.payment_mode}) <button type="button" onClick={() => printFeeReceipt(p,f,s)}>पावती डाउनलोड / प्रिंट</button></p>)}
           </div>)}
-          {!feeRecords.some(f => f.student_id === s.id) && <p>शुल्काची नोंद अद्याप उपलब्ध नाही.</p>}
+          {!feeRecords.some(f => f.student_id === s.id) && <p>फीची नोंद अद्याप उपलब्ध नाही.</p>}
         </article>)}
         {!parentStudents.length && <p>आपल्या खात्याशी विद्यार्थी जोडलेला नाही. कृपया शाळेशी संपर्क साधा.</p>}
       </section></>}
