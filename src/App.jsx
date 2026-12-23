@@ -1006,29 +1006,51 @@ export default function App() {
 
   if (sessionLoading) return <div className="login"><h1>⭐ ७ स्टार प्रीस्कूल बस</h1><p>तुमचे लॉगिन तपासत आहोत...</p></div>;
 
-  if (!session) return <div className="login login-showcase">
+  if (!session) return <div className="login login-showcase login-premium">
     <div className="login-topbar"><div className="language-picker"><label>Language / भाषा</label><select value={language} onChange={e => setLanguage(e.target.value)}><option value="en">English</option><option value="mr">मराठी</option></select></div></div>
-    <div className="login-brand"><img src={`${import.meta.env.BASE_URL}icon.svg`} alt="7 Star Preschool logo"/><div><h1><span>7 STAR</span> PRESCHOOL</h1><p>Bus Tracking &amp; School Management App</p></div></div>
-    <p className="login-slogan">आपल्या पाल्याच्या सुरक्षिततेसाठी...<br/><strong>आता अधिक स्मार्ट पर्याय!</strong></p>
-    <h2>शाळेची बस व्यवस्थापन प्रणाली</h2>
-    <div className="login-method"><h3>शाळा / चालक लॉगिन</h3>
-      <form onSubmit={login}>
-        <input type="email" placeholder="ई-मेल पत्ता" value={email} onChange={e => setEmail(e.target.value)} required />
-        <input type="password" placeholder="गुप्तशब्द" value={password} onChange={e => setPassword(e.target.value)} required />
-        <button type="submit">प्रवेश करा</button>
-      </form>
+    <div className="login-layout">
+      <aside className="login-welcome">
+        <div className="login-logo-wrap"><img src={`${import.meta.env.BASE_URL}icon.svg`} alt="7 Star Preschool logo"/></div>
+        <div className="login-school-name"><span>7 STAR</span><strong>PRESCHOOL</strong></div>
+        <div className="login-app-label">SMART SCHOOL BUS APP</div>
+        <h1>प्रत्येक प्रवासात<br/><em>सुरक्षिततेची साथ!</em></h1>
+        <p className="login-welcome-copy">शाळा, चालक आणि पालक यांना जोडणारे स्मार्ट व्यासपीठ.</p>
+        <div className="login-feature-list">
+          <div><span>📍</span><b>बसचे थेट लोकेशन</b></div>
+          <div><span>🔔</span><b>वेळेवर मोबाईल सूचना</b></div>
+          <div><span>🧒</span><b>विद्यार्थ्यांची सुरक्षितता</b></div>
+        </div>
+        <div className="login-bottom-tag">⭐ LEARN&nbsp; • &nbsp;PLAY&nbsp; • &nbsp;GROW</div>
+      </aside>
+      <section className="login-access">
+        <div className="login-access-heading"><span className="login-eyebrow">WELCOME BACK</span><h2>आपले स्वागत आहे!</h2><p>पुढे जाण्यासाठी आपल्या खात्यात प्रवेश करा.</p></div>
+        <div className="login-method">
+          <h3><span className="login-method-icon">🏫</span><span>शाळा / चालक लॉगिन</span></h3>
+          <form onSubmit={login}>
+            <label htmlFor="school-email">ई-मेल पत्ता</label>
+            <input id="school-email" type="email" placeholder="उदा. school@example.com" value={email} onChange={e => setEmail(e.target.value)} required />
+            <label htmlFor="school-password">गुप्तशब्द</label>
+            <input id="school-password" type="password" placeholder="तुमचा गुप्तशब्द" value={password} onChange={e => setPassword(e.target.value)} required />
+            <button type="submit">प्रवेश करा <span>→</span></button>
+          </form>
+        </div>
+        <div className="login-divider"><span>किंवा पालक म्हणून प्रवेश करा</span></div>
+        <div className="login-method parent-login">
+          <h3><span className="login-method-icon">👨‍👩‍👧</span><span>पालक लॉगिन</span></h3>
+          <form onSubmit={loginParentWithPin}>
+            <label htmlFor="parent-mobile">मोबाईल क्रमांक</label>
+            <input id="parent-mobile" type="tel" inputMode="numeric" maxLength="10" placeholder="१० अंकी मोबाईल क्रमांक" value={parentPhone} onChange={e => setParentPhone(e.target.value.replace(/\D/g, '').slice(0,10))} required />
+            <label htmlFor="parent-pin">६ अंकी PIN</label>
+            <input id="parent-pin" type="password" inputMode="numeric" maxLength="6" autoComplete="current-password" placeholder="शाळेने दिलेला PIN" value={parentPin} onChange={e => setParentPin(e.target.value.replace(/\D/g, '').slice(0,6))} required />
+            <button type="submit" disabled={pinBusy}>{pinBusy ? 'कृपया थांबा...' : 'पालक लॉगिन करा'} <span>→</span></button>
+          </form>
+          <p className="login-hint">शाळेने दिलेला ६ अंकी PIN वापरा. SMS किंवा OTP लागत नाही.</p>
+        </div>
+        {error && <p className="error">{error}</p>}
+        {notice && <p className="success">{notice}</p>}
+        <p className="login-secure-note">🔒 आपली माहिती सुरक्षित ठेवली जाते.</p>
+      </section>
     </div>
-    <div className="login-divider"><span>पालकांसाठी</span></div>
-    <div className="login-method parent-login"><h3>👨‍👩‍👧 पालक लॉगिन — मोबाईल नंबर + PIN</h3>
-      <form onSubmit={loginParentWithPin}>
-        <input type="tel" inputMode="numeric" maxLength="10" placeholder="मोबाईल नंबर (१० अंकी)" value={parentPhone} onChange={e => setParentPhone(e.target.value.replace(/\D/g, '').slice(0,10))} required />
-        <input type="password" inputMode="numeric" maxLength="6" autoComplete="current-password" placeholder="६ अंकी PIN" value={parentPin} onChange={e => setParentPin(e.target.value.replace(/\D/g, '').slice(0,6))} required />
-        <button type="submit" disabled={pinBusy}>{pinBusy ? 'कृपया थांबा...' : 'पालक लॉगिन करा'}</button>
-      </form>
-      <p className="login-hint">शाळेने दिलेला ६ अंकी PIN वापरा. SMS किंवा OTP लागत नाही.</p>
-    </div>
-    {error && <p className="error">{error}</p>}
-    {notice && <p className="success">{notice}</p>}
   </div>;
 
   async function logoutApp() {
