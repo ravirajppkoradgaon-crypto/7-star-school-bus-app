@@ -1006,8 +1006,11 @@ export default function App() {
 
   if (sessionLoading) return <div className="login"><h1>⭐ ७ स्टार प्रीस्कूल बस</h1><p>तुमचे लॉगिन तपासत आहोत...</p></div>;
 
-  if (!session) return <div className="login">
-    <div className="language-picker"><label>Language / भाषा</label><select value={language} onChange={e => setLanguage(e.target.value)}><option value="en">English</option><option value="mr">मराठी</option></select></div><h1>⭐ ७ स्टार प्रीस्कूल बस</h1><h2>शाळेची बस व्यवस्थापन प्रणाली</h2>
+  if (!session) return <div className="login login-showcase">
+    <div className="login-topbar"><div className="language-picker"><label>Language / भाषा</label><select value={language} onChange={e => setLanguage(e.target.value)}><option value="en">English</option><option value="mr">मराठी</option></select></div></div>
+    <div className="login-brand"><img src={`${import.meta.env.BASE_URL}icon.svg`} alt="7 Star Preschool logo"/><div><h1><span>7 STAR</span> PRESCHOOL</h1><p>Bus Tracking &amp; School Management App</p></div></div>
+    <p className="login-slogan">आपल्या पाल्याच्या सुरक्षिततेसाठी...<br/><strong>आता अधिक स्मार्ट पर्याय!</strong></p>
+    <h2>शाळेची बस व्यवस्थापन प्रणाली</h2>
     <div className="login-method"><h3>शाळा / चालक लॉगिन</h3>
       <form onSubmit={login}>
         <input type="email" placeholder="ई-मेल पत्ता" value={email} onChange={e => setEmail(e.target.value)} required />
