@@ -577,3 +577,18 @@ button:disabled{opacity:.55;cursor:not-allowed}
   .app-header .brand-lockup{flex:1 1 100%}
   .app-header .header-actions{margin-left:auto}
 }
+
+
+/* 7 Star branded in-app live map */
+.star-map-shell{margin-top:14px;overflow:hidden;border:1px solid #dbe5fb;border-radius:18px;background:#f7faff;box-shadow:0 10px 26px rgba(24,48,110,.10)}
+.star-map-topline{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 15px;color:#fff;background:linear-gradient(110deg,#14285f,#315bd0);font-weight:900}
+.star-map-topline small{font-size:10px;font-weight:700;opacity:.85}
+.star-live-map{width:100%;height:310px;z-index:1;background:#eaf1f8}
+.star-map-legend{display:flex;flex-wrap:wrap;gap:12px;padding:11px 14px;color:#29406f;font-size:12px;font-weight:800}
+.star-map-marker{background:transparent;border:0}
+.star-map-marker span{display:grid;place-items:center;width:40px;height:40px;border:3px solid white;border-radius:50%;font-size:21px;box-shadow:0 4px 14px rgba(15,35,80,.28)}
+.star-map-marker .bus-pin{background:#2454cb}
+.star-map-marker .home-pin{background:#16a36a}
+.star-map-marker .school-pin{background:#f2a900}
+.leaflet-container{font-family:'Hind Siliguri',sans-serif}
+@media(max-width:600px){.star-live-map{height:260px}.star-map-topline{align-items:flex-start;flex-direction:column;gap:2px}}
