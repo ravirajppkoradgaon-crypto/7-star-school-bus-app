@@ -32,6 +32,7 @@ export default function App() {
   const [feePayments, setFeePayments] = useState([]);
   const [parentStudents, setParentStudents] = useState([]);
   const [attendanceRecords, setAttendanceRecords] = useState([]);
+  const [attendanceReportDate, setAttendanceReportDate] = useState(() => new Date().toLocaleDateString('en-CA'));
   const [parentAbsences, setParentAbsences] = useState([]);
   const [driverAbsences, setDriverAbsences] = useState([]);
   const [adminAbsences, setAdminAbsences] = useState([]);
@@ -161,6 +162,30 @@ export default function App() {
       setBuses([]); setRoutes([]); setDrivers([]);
     }
   }, [session]);
+
+  // Keep the admin attendance report current and roll its default date over at midnight.
+  useEffect(() => {
+    if (profile?.role !== 'admin' || !session?.user?.id) return;
+    let lastDate = new Date().toLocaleDateString('en-CA');
+    const refreshAttendanceReport = async () => {
+      const today = new Date().toLocaleDateString('en-CA');
+      if (today !== lastDate) {
+        setAttendanceReportDate(current => current === lastDate ? today : current);
+        lastDate = today;
+      }
+      const { data, error: attendanceError } = await supabase.from('sb_attendance')
+        .select('*').order('created_at', { ascending: false }).limit(100);
+      if (attendanceError || !data) return;
+      const tripIds = [...new Set(data.map(x => x.trip_id).filter(Boolean))];
+      const { data: tripRows } = tripIds.length
+        ? await supabase.from('sb_trips').select('id,direction').in('id', tripIds)
+        : { data: [] };
+      const directionByTrip = new Map((tripRows || []).map(x => [x.id, x.direction]));
+      setAttendanceRecords(data.map(x => ({ ...x, trip_direction: directionByTrip.get(x.trip_id) || null })));
+    };
+    const timer = window.setInterval(refreshAttendanceReport, 60000);
+    return () => window.clearInterval(timer);
+  }, [profile?.role, session?.user?.id]);
 
   // Restore an already-authorized push subscription automatically after every login.
   useEffect(() => {
@@ -1102,7 +1127,10 @@ export default function App() {
         {adminAbsences.filter(a => !a.is_cancelled).length ? adminAbsences.filter(a => !a.is_cancelled).map(a => <article key={a.id}><b>{students.find(s => s.id === a.student_id)?.full_name || 'विद्यार्थी'}</b><p>तारीख: {a.absence_date} | कारण: {a.reason || 'दिलेली नाही'}</p></article>) : <p>सध्या अनुपस्थितीची सूचना नाही.</p>}
       </section>
       <section><h2>👧 विद्यार्थी उपस्थिती अहवाल</h2>
-        {attendanceRecords.length ? attendanceRecords.map(a => <article key={a.id}><b>{students.find(s => s.id === a.student_id)?.full_name || 'विद्यार्थी'}</b><p>{a.attendance_date} — {a.trip_direction === 'from_school' ? 'शाळेतून घरी येताना' : 'शाळेत जाताना'} — {a.status}</p></article>) : <p>अजून उपस्थिती नोंद नाही.</p>}
+        <label>अहवालाची तारीख निवडा</label>
+        <input type="date" value={attendanceReportDate} onChange={e => setAttendanceReportDate(e.target.value)} />
+        <p>आजचा अहवाल दररोज आपोआप अपडेट होतो. जुने अहवाल तारीख निवडून पाहता येतील.</p>
+        {attendanceRecords.filter(a => a.attendance_date === attendanceReportDate).length ? attendanceRecords.filter(a => a.attendance_date === attendanceReportDate).map(a => <article key={a.id}><b>{students.find(s => s.id === a.student_id)?.full_name || 'विद्यार्थी'}</b><p>{a.attendance_date} — {a.trip_direction === 'from_school' ? 'शाळेतून घरी येताना' : 'शाळेत जाताना'} — {a.status}</p></article>) : <p>या तारखेसाठी उपस्थिती नोंद उपलब्ध नाही.</p>}
       </section>
       <section><h2>👋 प्रशासक डॅशबोर्ड</h2><p>आपले स्वागत आहे, {profile.full_name}</p>
         <p>एकूण बसेस: <b>{buses.length}</b>　मार्ग: <b>{routes.length}</b>　विद्यार्थी: <b>{students.length}</b></p>
