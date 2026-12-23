@@ -423,3 +423,94 @@ button.stop{background:linear-gradient(115deg,#fb6472,#d92e4b)}
   .app-header .header-actions button{padding:8px 9px;font-size:11px}
   .quick-tile{grid-template-columns:38px 1fr 16px;font-size:12px}.quick-tile-icon{width:38px;height:38px;font-size:23px}
 }
+
+
+/* Premium, balanced login experience */
+.login.login-premium{
+  width:min(1160px,calc(100% - 32px));margin:22px auto;padding:18px;
+  border:1px solid rgba(255,255,255,.9);border-radius:30px;
+  background:rgba(255,255,255,.92);box-shadow:0 28px 90px rgba(10,54,125,.2);
+  text-align:left;overflow:hidden
+}
+.login-premium:before,.login-premium:after{display:none}
+.login-premium .login-topbar{padding:0 8px 12px}
+.login-premium .language-picker{margin:0}
+.login-premium .language-picker label{font-size:12px;font-weight:800;color:#60739a}
+.login-premium .language-picker select{border-radius:11px;background:#f5f8ff;border:1px solid #dce7fa}
+.login-layout{display:grid;grid-template-columns:minmax(0,.92fr) minmax(440px,1.08fr);min-height:690px;border-radius:23px;overflow:hidden;background:#fff}
+.login-welcome{
+  position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;
+  padding:48px 38px 30px;text-align:center;color:#fff;
+  background:radial-gradient(circle at 15% 12%,rgba(255,255,255,.2),transparent 190px),linear-gradient(150deg,#0b8ee8 0%,#1264cc 46%,#172f87 100%)
+}
+.login-welcome:before,.login-welcome:after{content:'';position:absolute;z-index:-1;border:1px solid rgba(255,255,255,.16);border-radius:50%}
+.login-welcome:before{width:430px;height:430px;right:-220px;top:80px;box-shadow:0 0 0 35px rgba(255,255,255,.035),0 0 0 75px rgba(255,255,255,.025)}
+.login-welcome:after{width:270px;height:270px;left:-175px;bottom:-80px;box-shadow:0 0 0 25px rgba(255,255,255,.04)}
+.login-logo-wrap{display:grid;place-items:center;width:174px;height:174px;padding:9px;border-radius:50%;background:linear-gradient(145deg,#fff,#eaf4ff);border:5px solid rgba(255,255,255,.65);box-shadow:0 15px 35px rgba(0,28,90,.25)}
+.login-logo-wrap img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 7px rgba(20,40,90,.12))}
+.login-school-name{display:flex;align-items:center;justify-content:center;gap:9px;margin:20px 0 0;font-family:'Nunito','Hind Siliguri',sans-serif;font-size:clamp(26px,3vw,39px);font-weight:1000;letter-spacing:-1px;line-height:1}
+.login-school-name span{color:#ffdb43}.login-school-name strong{color:#fff}
+.login-app-label{margin-top:10px;padding:6px 13px;border:1px solid rgba(255,255,255,.3);border-radius:99px;background:rgba(255,255,255,.13);font:900 10px 'Nunito',sans-serif;letter-spacing:2px}
+.login-welcome h1{margin:30px 0 7px;color:#fff;font-size:clamp(24px,3vw,34px);font-weight:900;line-height:1.35}
+.login-welcome h1 em{color:#ffdf4d;font-style:normal}
+.login-welcome-copy{max-width:360px;margin:0;color:#e8f5ff;font-size:14px;font-weight:600;line-height:1.8}
+.login-feature-list{display:grid;gap:10px;width:min(340px,100%);margin:27px 0 0;text-align:left}
+.login-feature-list div{display:flex;align-items:center;gap:12px;padding:10px 15px;border:1px solid rgba(255,255,255,.2);border-radius:14px;background:rgba(255,255,255,.12);backdrop-filter:blur(8px);font-size:14px}
+.login-feature-list span{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.18);font-size:18px}
+.login-bottom-tag{margin-top:auto;padding-top:28px;color:#ffdf4d;font:900 11px 'Nunito',sans-serif;letter-spacing:2px}
+.login-access{padding:36px clamp(25px,4vw,52px) 24px;background:linear-gradient(180deg,#fff 0%,#fbfdff 100%)}
+.login-access-heading{text-align:left;margin:0 0 22px}
+.login-eyebrow{color:#1974d2;font:900 10px 'Nunito',sans-serif;letter-spacing:2.2px}
+.login-access-heading h2{margin:5px 0 3px;color:#172f70;font-size:29px;font-weight:900}
+.login-access-heading p{margin:0;color:#74819b;font-size:13px}
+.login-premium .login-method{max-width:none;margin:0;padding:17px 19px 18px;border:1px solid #e0eafa;border-radius:18px;background:#fff;box-shadow:0 7px 20px rgba(24,63,130,.055);text-align:left}
+.login-premium .login-method h3{display:flex;align-items:center;gap:10px;margin:0 0 13px;padding:0;background:none;color:#173b83;font-size:16px;font-weight:900}
+.login-method-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#eaf3ff;font-size:19px}
+.login-premium .login-method form{display:flex;flex-direction:column;gap:8px}
+.login-premium .login-method label{margin:2px 0 -3px;color:#526587;font-size:12px;font-weight:800}
+.login-premium .login-method input{padding:12px 14px;background:#f8faff;border:1px solid #dce6f5;border-radius:11px;font-size:14px}
+.login-premium .login-method input:focus{background:#fff;border-color:#3988e8;box-shadow:0 0 0 3px rgba(57,136,232,.12)}
+.login-premium .login-method button{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:45px;margin-top:5px;border-radius:11px;background:linear-gradient(110deg,#1689e8,#1747b4);box-shadow:0 7px 15px rgba(25,91,183,.18);font-size:14px}
+.login-premium .login-method button span{font-size:20px;line-height:1}
+.login-premium .parent-login{margin-top:0;background:linear-gradient(135deg,#fffdf7,#fff);border-color:#f3e5bd}
+.login-premium .parent-login h3{color:#85530c}
+.login-premium .parent-login .login-method-icon{background:#fff0c7}
+.login-premium .parent-login button{background:linear-gradient(110deg,#ffbf2e,#f18b16);color:#3d2b08;box-shadow:0 7px 15px rgba(213,135,18,.17)}
+.login-premium .login-divider{margin:14px 0;color:#98a3b8;font-size:11px}
+.login-premium .login-divider:before,.login-premium .login-divider:after{background:#e8edf5}
+.login-premium .login-hint{margin:9px 0 0;font-size:11px}
+.login-secure-note{margin:15px 0 0;text-align:center;color:#7b89a2;font-size:11px;font-weight:700}
+.login-premium .error,.login-premium .success{margin:12px 0 0;font-size:13px}
+@media(max-width:850px){
+  .login-layout{grid-template-columns:1fr;min-height:0}
+  .login-welcome{padding:30px 24px 22px}
+  .login-logo-wrap{width:118px;height:118px}
+  .login-school-name{font-size:30px;margin-top:13px}
+  .login-welcome h1{margin:18px 0 5px;font-size:25px}
+  .login-feature-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:100%;margin-top:18px}
+  .login-feature-list div{flex-direction:column;justify-content:center;gap:5px;padding:9px 5px;text-align:center;font-size:10px}
+  .login-bottom-tag{margin-top:16px;padding-top:0}
+  .login-access{padding:26px clamp(18px,5vw,38px) 22px}
+}
+@media(max-width:520px){
+  .login.login-premium{width:calc(100% - 16px);margin:8px auto;padding:9px;border-radius:21px}
+  .login-premium .login-topbar{padding:0 3px 9px}
+  .login-premium .language-picker{gap:7px}
+  .login-premium .language-picker label{font-size:11px}
+  .login-premium .language-picker select{min-width:88px;padding:7px 8px;font-size:12px}
+  .login-layout{border-radius:15px}
+  .login-welcome{padding:23px 15px 18px}
+  .login-logo-wrap{width:96px;height:96px;border-width:3px}
+  .login-school-name{gap:6px;font-size:25px}
+  .login-app-label{font-size:8px;letter-spacing:1.5px}
+  .login-welcome h1{font-size:21px;margin-top:15px}
+  .login-welcome-copy{font-size:12px}
+  .login-feature-list{gap:5px;margin-top:14px}
+  .login-feature-list div{font-size:9px;padding:7px 3px}
+  .login-feature-list span{width:27px;height:27px;font-size:15px}
+  .login-access{padding:21px 12px 17px}
+  .login-access-heading{margin-bottom:15px}
+  .login-access-heading h2{font-size:23px}
+  .login-premium .login-method{padding:14px 12px}
+  .login-premium .login-method h3{font-size:14px}
+}
