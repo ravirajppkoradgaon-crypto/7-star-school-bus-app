@@ -11,7 +11,7 @@ function base64UrlToUint8Array(value) {
 }
 
 
-function StarLiveMap({ location, student }) {
+function StarLiveMap({ location, student, visible }) {
   const mapElement = useRef(null);
   const mapInstance = useRef(null);
   const markers = useRef([]);
@@ -26,6 +26,14 @@ function StarLiveMap({ location, student }) {
     const timer = setTimeout(() => map.invalidateSize(), 150);
     return () => { clearTimeout(timer); map.remove(); mapInstance.current = null; };
   }, []);
+  useEffect(() => {
+    if (!visible || !mapInstance.current) return;
+    const map = mapInstance.current;
+    const refreshSize = () => map.invalidateSize({ animate: false });
+    const first = setTimeout(refreshSize, 180);
+    const second = setTimeout(refreshSize, 650);
+    return () => { clearTimeout(first); clearTimeout(second); };
+  }, [visible]);
   useEffect(() => {
     const map = mapInstance.current;
     if (!map) return;
@@ -1349,7 +1357,7 @@ export default function App() {
         {parentStudents.map(s => {
           const location = latestLocations.find(item => item.bus_id === s.bus_id);
           return <article key={s.id}><b>{s.full_name}</b><p>बस: {buses.find(b => b.id === s.bus_id)?.bus_name || 'नेमलेली बस'}</p>
-            {location ? <><p>शेवटचे अपडेट: {new Date(location.recorded_at).toLocaleString("mr-IN")}</p><StarLiveMap location={location} student={s} /></> : <><p>स्थान अजून उपलब्ध नाही. चालकाने फेरी सुरू केल्यावर दिसेल.</p><StarLiveMap student={s} /></>}
+            {location ? <><p>शेवटचे अपडेट: {new Date(location.recorded_at).toLocaleString("mr-IN")}</p><StarLiveMap location={location} student={s} visible={activeDashboardSection === 'parent-live'} /></> : <><p>स्थान अजून उपलब्ध नाही. चालकाने फेरी सुरू केल्यावर दिसेल.</p><StarLiveMap student={s} visible={activeDashboardSection === 'parent-live'} /></>}
           </article>;
         })}
         {!parentStudents.length && <p>आपल्या खात्याशी विद्यार्थी जोडलेला नाही. कृपया शाळेशी संपर्क साधा.</p>}
