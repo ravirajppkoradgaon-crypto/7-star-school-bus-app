@@ -1057,6 +1057,7 @@ export default function App() {
 
   return <main>
     <style>{`
+      .brand-lockup{display:flex;align-items:center;gap:12px;min-width:0}.brand-lockup img{width:58px;height:58px;object-fit:contain;flex:0 0 auto}.brand-lockup h1{margin:0;font-size:clamp(18px,3vw,28px)}@media(max-width:480px){.brand-lockup img{width:46px;height:46px}.brand-lockup{gap:8px}}
       .quick-tiles-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:16px auto 24px;width:100%;max-width:1120px;align-items:stretch}
       .quick-tile{width:100%;min-height:124px;border:1px solid rgba(30,64,175,.12);border-radius:20px;color:#172554;padding:14px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;box-shadow:0 5px 16px rgba(15,23,42,.09);font-weight:800;font-size:15px;line-height:1.35;text-align:center;cursor:pointer;overflow-wrap:anywhere;transition:transform .16s ease,box-shadow .16s ease}
       .quick-tile:active{transform:scale(.98)}
