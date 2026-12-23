@@ -553,3 +553,27 @@ button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:850px){main{padding:15px 14px 48px}.quick-tiles-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.quick-tile{min-height:126px;padding:14px 12px;grid-template-columns:58px minmax(0,1fr) 22px;gap:9px}.quick-tile-icon{width:55px;height:55px;font-size:31px;border-radius:16px}.quick-tile-label{font-size:15px}}
 @media(max-width:520px){.app-header{min-height:72px;padding:10px 11px;border-radius:17px}.app-header .brand-lockup img{width:44px;height:44px;border-radius:12px}.app-header .brand-lockup h1{font-size:16px}.app-header .brand-lockup small{font-size:8px;letter-spacing:0}.app-header .header-actions{gap:5px}.app-header .header-actions select{min-width:76px;min-height:35px;padding:6px;font-size:11px}.app-header .header-actions button{min-height:35px;padding:7px 9px;font-size:11px}.school-hero{min-height:132px;margin:13px 0 17px;padding:16px 15px;border-radius:19px}.school-hero:after{right:14%;font-size:20px;letter-spacing:7px}.hero-copy{max-width:77%}.hero-kicker{font-size:8px;padding:5px 8px}.hero-copy h2{font-size:16px;margin-top:8px}.hero-copy p{font-size:17px}.hero-copy small{font-size:9px}.hero-bus{font-size:53px}.quick-tiles-grid{gap:9px;margin:12px 0 19px}.quick-tile{min-height:108px;padding:10px 8px;grid-template-columns:39px minmax(0,1fr) 17px;gap:6px;border-radius:16px}.quick-tile-icon{width:38px;height:38px;font-size:23px;border-radius:12px}.quick-tile-label{font-size:12px;line-height:1.25}.quick-tile:after{width:17px;height:17px;font-size:17px}section{padding:16px 12px;border-radius:17px}article{padding:13px 12px;border-radius:13px}}
 @media(prefers-reduced-motion:reduce){.quick-tile,button{transition:none}}
+
+
+/* Balanced school identity in the dashboard header */
+.app-header{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.app-header .brand-lockup{flex:1 1 auto;min-width:0;gap:18px;align-items:center}
+.app-header .brand-lockup img{width:76px;height:76px;padding:5px;border-radius:19px;background:rgba(255,255,255,.18);box-shadow:0 5px 14px rgba(0,20,70,.18)}
+.app-header .brand-lockup>div{flex:1;min-width:0}
+.app-header .brand-lockup h1{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 9px;margin:0;line-height:1.08;font-size:clamp(23px,3vw,34px);letter-spacing:.35px}
+.app-header .brand-lockup h1 span{font-weight:1000}
+.app-header .brand-lockup small{display:block;margin-top:7px;font-size:12px;letter-spacing:.8px;line-height:1.35}
+.app-header .header-actions{flex:0 0 auto;align-items:center}
+@media(max-width:620px){
+  .app-header{gap:10px}
+  .app-header .brand-lockup{gap:10px}
+  .app-header .brand-lockup img{width:50px;height:50px;padding:3px;border-radius:13px}
+  .app-header .brand-lockup h1{font-size:17px;gap:0 5px}
+  .app-header .brand-lockup small{margin-top:4px;font-size:8px;letter-spacing:.1px}
+  .app-header .header-actions{gap:4px}
+}
+@media(max-width:390px){
+  .app-header{align-items:flex-start;flex-wrap:wrap}
+  .app-header .brand-lockup{flex:1 1 100%}
+  .app-header .header-actions{margin-left:auto}
+}
