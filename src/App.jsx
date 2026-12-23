@@ -162,6 +162,40 @@ export default function App() {
     }
   }, [session]);
 
+  // Restore an already-authorized push subscription automatically after every login.
+  useEffect(() => {
+    if (!session?.user?.id || !['parent', 'driver'].includes(profile?.role)) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return;
+        if (Notification.permission !== 'granted') return;
+        const registration = await navigator.serviceWorker.ready;
+        let subscription = await registration.pushManager.getSubscription();
+        const { data: settings, error: settingsError } = await supabase
+          .from('sb_push_settings').select('public_key').eq('id', 1).single();
+        if (settingsError || !settings?.public_key || cancelled) return;
+        if (!subscription) {
+          subscription = await registration.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: base64UrlToUint8Array(settings.public_key)
+          });
+        }
+        if (cancelled) return;
+        const { error: saveError } = await supabase.from('sb_push_subscriptions').upsert({
+          user_id: session.user.id,
+          endpoint: subscription.endpoint,
+          subscription: subscription.toJSON(),
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'user_id,endpoint' });
+        if (!saveError && !cancelled) setPushEnabled(true);
+      } catch (restoreError) {
+        console.warn('Automatic push restore failed:', restoreError);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [session?.user?.id, profile?.role]);
+
   useEffect(() => {
     if (profile?.role !== 'driver' || !session?.user?.id) return;
     const refreshId = window.setInterval(() => { loadDriverData(); }, 15000);
