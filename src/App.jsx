@@ -715,17 +715,17 @@ export default function App() {
   async function markAttendance(student, status) {
     if (!trip) return setError('आधी बस फेरी सुरू करा.');
     const today = new Date().toLocaleDateString('en-CA');
-    const { data: savedAttendance, error: markError } = await supabase.from('sb_attendance').upsert({
+    const { error: markError } = await supabase.from('sb_attendance').upsert({
       student_id: student.id, trip_id: trip.id, attendance_date: today,
       status, marked_by: session.user.id
-    }, { onConflict: 'student_id,trip_id,attendance_date,status', ignoreDuplicates: true }).select('id').maybeSingle();
+    }, { onConflict: 'student_id,trip_id,attendance_date,status', ignoreDuplicates: true });
     if (markError) return setError(markError.message);
     const { data: marks, error: readError } = await supabase.from('sb_attendance').select('*').eq('trip_id', trip.id).eq('attendance_date', today);
     if (readError) return setError(readError.message);
     setAttendanceRecords((marks || []).map(x => ({...x, trip_direction: trip.direction})));
 
     const isArrival = status === 'शाळेत पोहोचला' || status === 'घरी पोहोचला';
-    if (isArrival && savedAttendance?.id) {
+    if (isArrival) {
       const { data: pushResult, error: pushError } = await supabase.functions.invoke('notify-attendance-status', {
         body: { student_id: student.id, trip_id: trip.id, attendance_status: status, attendance_date: today }
       });
