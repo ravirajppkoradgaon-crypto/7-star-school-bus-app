@@ -316,3 +316,110 @@ header .header-actions select option { color: #172554; background: #fff; }
 .login-showcase .parent-login{background:linear-gradient(135deg,#f2f7ff,#fff);border-color:#d4e1ff}
 .login-showcase .login-divider{max-width:620px;margin:17px auto}
 @media(max-width:600px){.login-showcase{margin:12px auto;padding:20px 15px 25px;border-radius:22px}.login-brand{gap:10px}.login-brand img{width:78px;height:78px}.login-brand h1{font-size:25px}.login-brand p{font-size:10px;padding:6px 9px}.login-slogan{font-size:14px}.login-showcase .login-method{padding:16px 13px}.login-showcase:before,.login-showcase:after{font-size:22px;letter-spacing:5px}}
+
+
+/* Full 7 Star Preschool visual refresh: bright sky, school colors and playful cards */
+body{
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(255,255,255,.9) 0 7%,transparent 24%),
+    radial-gradient(ellipse at 92% 7%,rgba(255,255,255,.65) 0 6%,transparent 22%),
+    linear-gradient(180deg,#56c7ff 0,#e7f8ff 280px,#f4f8ff 520px,#fff9ed 100%);
+  background-attachment:fixed;
+}
+main{width:min(1240px,100%);padding:22px 24px 60px}
+.app-header{
+  min-height:94px;padding:15px 24px;border:3px solid rgba(255,255,255,.85);
+  border-radius:24px;background:linear-gradient(110deg,#0578df 0%,#0754c7 55%,#123eaa 100%);
+  box-shadow:0 12px 30px rgba(0,77,174,.24)
+}
+.app-header:before{width:230px;height:230px;right:23%;top:-150px;border-color:rgba(255,255,255,.22)}
+.app-header .brand-lockup img{width:72px;height:72px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.12))}
+.app-header .brand-lockup h1{font-family:'Nunito','Hind Siliguri',sans-serif;font-size:clamp(20px,3vw,30px);font-weight:1000;letter-spacing:.2px;color:#fff}
+.app-header .brand-lockup h1 span{color:#ffdf35}
+.app-header .brand-lockup small{display:block;margin-top:3px;color:#fff;font-size:12px;font-weight:800;letter-spacing:.3px}
+.app-header .header-actions select{border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.18);border-radius:12px}
+.app-header .header-actions button{background:linear-gradient(135deg,#ffca28,#ff9f1c);color:#192c65;box-shadow:0 5px 12px rgba(0,0,0,.13)}
+.school-hero{
+  position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;
+  min-height:154px;margin:17px 0 22px;padding:22px 34px;border:3px solid #fff;border-radius:24px;
+  background:linear-gradient(105deg,#13a8f4 0%,#0874db 55%,#1742b8 100%);
+  box-shadow:0 12px 28px rgba(21,91,174,.2);color:#fff
+}
+.school-hero:before{content:'';position:absolute;z-index:-1;inset:auto -5% -75px -5%;height:110px;background:linear-gradient(180deg,#a5e66a,#5abf4b);border-radius:50% 50% 0 0}
+.school-hero:after{content:'☁️     ☁️        ☁️';position:absolute;z-index:-1;right:24%;top:7px;font-size:35px;opacity:.7;letter-spacing:20px}
+.hero-copy{max-width:75%;text-shadow:0 2px 8px rgba(0,35,110,.2)}
+.hero-kicker{display:inline-block;padding:5px 13px;border-radius:99px;background:#ffcf27;color:#24356f;font-size:11px;font-weight:1000;letter-spacing:1px;text-shadow:none}
+.hero-copy h2{margin:8px 0 0;color:#fff;font-size:clamp(20px,3.2vw,30px);font-weight:900}
+.hero-copy p{margin:0;color:#ffe34d;font-size:clamp(20px,3vw,27px);font-weight:900}
+.hero-copy small{display:block;margin-top:5px;color:#e7f7ff;font-size:12px;font-weight:800}
+.hero-bus{font-size:clamp(65px,10vw,112px);line-height:1;filter:drop-shadow(0 9px 5px rgba(0,30,80,.22));transform:translateY(8px)}
+.quick-tiles-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px auto 26px;max-width:1180px}
+.quick-tile{
+  position:relative;min-height:150px;padding:18px 20px;border:2px solid rgba(255,255,255,.95);
+  border-radius:22px;color:#102d78!important;display:grid;grid-template-columns:82px 1fr 28px;
+  align-items:center;justify-items:center;gap:12px;text-align:left;font-size:clamp(17px,2vw,24px);
+  box-shadow:0 8px 18px rgba(25,55,110,.13),inset 0 1px 0 rgba(255,255,255,.9);
+}
+.quick-tile:after{content:'›';display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(9,55,170,.88);color:#fff;font-size:27px;line-height:1}
+.quick-tile:nth-child(6n+1){background:linear-gradient(120deg,#b9edff,#e4f9ff)!important}
+.quick-tile:nth-child(6n+2){background:linear-gradient(120deg,#c8f6b8,#edffe5)!important;color:#14532d!important}
+.quick-tile:nth-child(6n+3){background:linear-gradient(120deg,#e7caff,#f6eaff)!important;color:#581c87!important}
+.quick-tile:nth-child(6n+4){background:linear-gradient(120deg,#ffe09c,#fff2d2)!important;color:#854d0e!important}
+.quick-tile:nth-child(6n+5){background:linear-gradient(120deg,#ffc6d0,#ffe7eb)!important;color:#9f1239!important}
+.quick-tile:nth-child(6n){background:linear-gradient(120deg,#c8dcff,#eaf2ff)!important}
+.quick-tile-icon{display:grid;place-items:center;width:76px;height:76px;border-radius:20px;background:rgba(255,255,255,.55);font-size:44px;box-shadow:inset 0 2px 6px rgba(255,255,255,.7)}
+.quick-tile-label{width:100%;font-weight:1000;text-align:left;line-height:1.2}
+section{
+  margin-top:18px;padding:24px;border:2px solid #e1edff;border-radius:22px;
+  background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(246,251,255,.98));
+  box-shadow:0 9px 24px rgba(24,61,125,.075)
+}
+section h2{color:#1047a5;font-size:22px}
+section h2:before{content:'';width:8px;height:25px;border-radius:8px;background:linear-gradient(#ffcb27,#ff8b28)}
+article{background:linear-gradient(120deg,#f2f9ff,#fff);border:1px solid #dcecff;border-left:5px solid #1688e8;border-radius:16px;box-shadow:0 4px 12px rgba(22,67,135,.05)}
+input,select{background:#fff;border:1.5px solid #d5e4f7;border-radius:13px}
+input:focus,select:focus{border-color:#1688e8;box-shadow:0 0 0 4px rgba(22,136,232,.13)}
+button{background:linear-gradient(115deg,#087be5,#1748b5);border-radius:13px}
+button.stop{background:linear-gradient(115deg,#fb6472,#d92e4b)}
+.login.login-showcase{
+  width:min(1120px,calc(100% - 24px));margin:2vh auto;padding:25px 30px 32px;
+  border:3px solid #fff;border-radius:30px;
+  background:linear-gradient(180deg,rgba(69,194,255,.97) 0%,rgba(226,247,255,.98) 34%,rgba(255,255,255,.98) 100%);
+  box-shadow:0 24px 70px rgba(0,73,160,.24)
+}
+.login-showcase:before{content:'☁️     ☁️       ☁️';top:80px;left:4%;font-size:38px;color:#fff;opacity:.8}
+.login-showcase:after{content:'🌳       🌼       🌳';right:3%;bottom:8px;font-size:30px;color:#2e9b48;opacity:.8}
+.login-brand{gap:20px;margin:10px auto 8px}
+.login-brand img{width:150px;height:150px}
+.login-brand h1{font-size:clamp(34px,6vw,58px);text-shadow:0 3px 0 #fff,0 6px 12px rgba(0,40,110,.14)}
+.login-brand p{background:#ffcf21;color:#17336d;font-size:15px;box-shadow:0 4px 0 rgba(202,143,0,.22)}
+.login-slogan{font-size:20px;color:#123d91;font-weight:900}
+.login-showcase>h2{display:inline-block;margin:0 0 15px;padding:7px 18px;border-radius:99px;background:#113f9f;color:#fff}
+.login-showcase .login-method{max-width:680px;border:2px solid #d8eaff;border-radius:22px;box-shadow:0 10px 24px rgba(0,58,140,.1)}
+.login-showcase .login-method h3{color:#fff;background:linear-gradient(110deg,#0769d5,#123b9c);margin:-20px -22px 16px;padding:13px 18px;border-radius:18px 18px 10px 10px}
+.login-showcase .parent-login h3{background:linear-gradient(110deg,#ffbd22,#ff8c1a);color:#27386c}
+.login-showcase .login-method button{background:linear-gradient(110deg,#086fe2,#153da7);box-shadow:0 7px 14px rgba(17,68,168,.2)}
+@media(max-width:650px){
+  main{padding:12px 12px 38px}
+  .app-header{padding:12px 13px;min-height:78px;border-radius:18px}
+  .app-header .brand-lockup img{width:48px;height:48px}
+  .app-header .brand-lockup h1{font-size:17px}
+  .app-header .brand-lockup small{font-size:9px}
+  .school-hero{min-height:125px;padding:15px 17px;border-radius:18px;margin:12px 0 15px}
+  .hero-copy{max-width:76%}.hero-copy h2{font-size:17px}.hero-copy p{font-size:18px}.hero-copy small{font-size:10px}
+  .hero-bus{font-size:58px}
+  .quick-tiles-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 18px}
+  .quick-tile{min-height:112px;padding:10px 8px;grid-template-columns:45px 1fr 19px;gap:7px;border-radius:16px;font-size:14px}
+  .quick-tile-icon{width:44px;height:44px;border-radius:13px;font-size:26px}
+  .quick-tile:after{width:19px;height:19px;font-size:20px}
+  section{padding:17px 14px;border-radius:17px}
+  .login.login-showcase{margin:10px auto;padding:17px 13px 23px;border-radius:22px}
+  .login-brand{gap:9px}.login-brand img{width:76px;height:76px}.login-brand h1{font-size:25px}.login-brand p{font-size:9px;padding:5px 8px}
+  .login-slogan{font-size:14px}.login-showcase>h2{font-size:12px}
+  .login-showcase .login-method h3{margin:-16px -13px 13px;padding:11px 13px;font-size:14px}
+}
+@media(max-width:380px){
+  .app-header .header-actions{gap:5px}.app-header .header-actions select{min-width:76px;font-size:11px}
+  .app-header .header-actions button{padding:8px 9px;font-size:11px}
+  .quick-tile{grid-template-columns:38px 1fr 16px;font-size:12px}.quick-tile-icon{width:38px;height:38px;font-size:23px}
+}
